@@ -79,6 +79,24 @@ vb. HER ŞEY alan-özel.
   büyütmenin sayfa sayısını arttırma riski yok). Bkz. `.ders-dagitim-tablo`
   app.css'te.
 
+## Makine ve Tasarım Teknolojisi Alanı — ilk veri (2026 Aralık)
+
+Kullanıcı isteği: "makine bölümünün bilgilerini aynen alıp oraya işle."
+`model.js`'teki `normalizeState()`'in sonunda bir kerelik, flag'li bir
+migrasyon (`s.makineIlkVeriYuklendi2026`) `alan-makine`'yi
+`aliosmankoc06/alan`'daki GERÇEK, hâlihazırda kullanılan öğretmen (6
+kişi)/ders havuzu (15 ders)/derslik (6 mekan, 2026 Aralık'taki gerçek
+düzeltmeden sonraki hal) ve sınıf (9-A/10-A/11-A/12-A + İdari Görevler,
+gerçek ders atamaları ve öğretmen sayılarıyla) verisiyle dolduruyor —
+diğer 7 alan BOŞ bırakıldı. 9-B/10-B/11-B/12-B (Bilgisayarlı Makine
+İmalatı dalı şubeleri) BİLEREK dahil edilmedi — bu oturumda onların
+GÜNCEL ders atama verisine erişim yoktu, yanlış/eksik veri taşımaktansa
+boş bırakılıp kullanıcıya sorulması tercih edildi. Migrasyon, alan-makine
+hâlâ TAMAMEN BOŞSA (teachers/courses/classes/rooms hepsi boş) çalışır —
+kullanıcı kendi eliyle bir şey eklediyse veya bilerek silip boş
+bıraktıysa ASLA üzerine yazmaz (bkz. `aliosmankoc06/alan`'ın kendi
+"fix source + flag'li bir kerelik migrasyon" geleneğiyle aynı desen).
+
 ## Veri girişi akışı
 
 Ali Osman Koç her alan için şunları gönderir, buraya (o alanı aktif alan

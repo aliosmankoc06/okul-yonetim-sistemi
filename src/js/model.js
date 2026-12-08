@@ -145,6 +145,90 @@ function normalizeState(s) {
       v.activeScheduleProgramId = v.schedulePrograms[0].id;
     }
   });
+  // Bir kerelik ilk veri yüklemesi (2026 Aralık, kullanıcı isteği: "sen
+  // makine bölümünün bilgilerini aynen alıp oraya işlesene") — Ali Osman
+  // Koç'un kendi Alan Yönetim Sistemi'ndeki (aliosmankoc06/alan) GERÇEK,
+  // hâlihazırda kullanılan öğretmen/ders/sınıf/derslik verisi, bire bir.
+  // Diğer 7 alan BOŞ bırakılıyor — onların verisi ayrıca, çerçeve öğretim
+  // programları gönderildikçe işlenecek. Flag + "hâlâ tamamen boş mu"
+  // çift kontrolü var: kullanıcı bu arada kendi eliyle bir şey eklediyse
+  // (ya da bilerek silip boş bıraktıysa) ASLA üzerine yazılmaz.
+  if (!s.makineIlkVeriYuklendi2026) {
+    s.makineIlkVeriYuklendi2026 = true;
+    const mk = s.alanVerileri["alan-makine"];
+    if (mk && mk.teachers.length === 0 && mk.courses.length === 0 && mk.classes.length === 0 && mk.rooms.length === 0) {
+      mk.rooms = [
+        { id: "mk-r1", name: "B1 - Derslik" },
+        { id: "mk-r2", name: "B2 - Derslik" },
+        { id: "mk-r3", name: "B7 - Derslik" },
+        { id: "mk-r4", name: "Bilgisayar Atölyesi" },
+        { id: "mk-r5", name: "İmalat Yöntemleri Atölyesi" },
+        { id: "mk-r6", name: "İmalat İşlemleri Atölyesi" }
+      ];
+      mk.teachers = [
+        { id: "mk-t1", name: "Ali Osman Koç", hoursMode: "min", hoursTarget: 20, unvan: "Alan Şefi" },
+        { id: "mk-t2", name: "Arzu Kırıcı", hoursMode: "min", hoursTarget: 20, unvan: "Laboratuvar Şefi" },
+        { id: "mk-t3", name: "Gökhan Arslan", hoursMode: "min", hoursTarget: 20, unvan: "İmalat Yöntemleri Atölye Şefi" },
+        { id: "mk-t4", name: "Şerif Yetim", hoursMode: "min", hoursTarget: 20, unvan: "İmalat İşlemleri Atölye Şefi" },
+        { id: "mk-t5", name: "Seyit Ömer Şeker", hoursMode: "min", hoursTarget: 20, unvan: "Alan Öğretmeni" },
+        { id: "mk-t6", name: "Levent Ergin", hoursMode: "exact", hoursTarget: 6, coordEligible: false, unvan: "Teknik Müdür Yardımcısı" }
+      ];
+      mk.courses = [
+        { id: "mk-c9-1", code: "MGA", name: "Mesleki Gelişim Atölyesi", dal: "9. Sınıf Ortak", grade: 9, hours: 2, blocks: [2] },
+        { id: "mk-c9-2", code: "TRS", name: "Teknik Resim", dal: "9. Sınıf Ortak", grade: 9, hours: 2, blocks: [2] },
+        { id: "mk-c9-3", code: "TIİ", name: "Temel İmalat İşlemleri", dal: "9. Sınıf Ortak", grade: 9, hours: 8, blocks: [8] },
+        { id: "mk-c10-1", code: "İYT", name: "İmalat Yöntemleri", dal: "Makine Bakım Onarım", grade: 10, hours: 6, blocks: [6] },
+        { id: "mk-c10-2", code: "BOM", name: "Bakım Onarım Meslek Resmi", dal: "Makine Bakım Onarım", grade: 10, hours: 3, blocks: [3] },
+        { id: "mk-c10-3", code: "ÖLÇ", name: "Ölçme ve Kontrol", dal: "Makine Bakım Onarım", grade: 10, hours: 2, blocks: [2] },
+        { id: "mk-c10-4", code: "MLZ", name: "Malzeme Bilgisi", dal: "Makine Bakım Onarım", grade: 10, hours: 2, blocks: [2] },
+        { id: "mk-c11-1", code: "MBO", name: "Mekanik Bakım Onarım", dal: "Makine Bakım Onarım", grade: 11, hours: 6, blocks: [6] },
+        { id: "mk-c11-2", code: "OKS", name: "Otomatik Kontrol Sistemleri", dal: "Makine Bakım Onarım", grade: 11, hours: 6, blocks: [6] },
+        { id: "mk-c11-3", code: "MKZ", name: "Mekanizmalar", dal: "Makine Bakım Onarım", grade: 11, hours: 3, blocks: [3] },
+        { id: "mk-c11-4", code: "TEL", name: "Temel Elektrik", dal: "Makine Bakım Onarım", grade: 11, hours: 2, blocks: [2] },
+        { id: "mk-sec-3", code: "SEÇ3", name: "Seçmeli Dersler (3 Saat)", dal: "Makine Bakım Onarım", grade: 12, hours: 3, blocks: [3] },
+        { id: "mk-sec-4", code: "SEÇ4", name: "Seçmeli Dersler (4 Saat)", dal: "Makine Bakım Onarım", grade: 12, hours: 4, blocks: [4] },
+        { id: "mk-pbo-10", code: "PBO", name: "Planlama Bakım Onarım (Alan Şefi)", dal: "İdari", grade: 0, hours: 10, blocks: [10] },
+        { id: "mk-pbo-6", code: "PBO", name: "Planlama Bakım Onarım (Atölye Şefi)", dal: "İdari", grade: 0, hours: 6, blocks: [6] }
+      ];
+      mk.classes = [
+        { id: "mk-cl-9a", name: "9-A", grade: 9, dal: "9. Sınıf Ortak", assignments: [
+          { id: "mk-a-9a-1", courseId: "mk-c9-2", eligibleTeacherIds: ["mk-t1", "mk-t5"], teacherCount: 2, roomIds: [] },
+          { id: "mk-a-9a-2", courseId: "mk-c9-3", eligibleTeacherIds: ["mk-t1", "mk-t5"], teacherCount: 2, roomIds: [] },
+          { id: "mk-a-9a-3", courseId: "mk-c9-1", eligibleTeacherIds: ["mk-t1", "mk-t5"], teacherCount: 2, roomIds: [] }
+        ] },
+        { id: "mk-cl-10a", name: "10-A", grade: 10, dal: "Makine Bakım Onarım", assignments: [
+          { id: "mk-a-10a-1", courseId: "mk-c10-1", eligibleTeacherIds: ["mk-t3", "mk-t2", "mk-t4"], teacherCount: 3, roomIds: [] },
+          { id: "mk-a-10a-2", courseId: "mk-c10-2", eligibleTeacherIds: ["mk-t3", "mk-t6"], teacherCount: 2, roomIds: [] },
+          { id: "mk-a-10a-3", courseId: "mk-c10-3", eligibleTeacherIds: ["mk-t3", "mk-t2", "mk-t4"], teacherCount: 3, roomIds: [] },
+          { id: "mk-a-10a-4", courseId: "mk-c10-4", eligibleTeacherIds: ["mk-t3", "mk-t2", "mk-t4"], teacherCount: 3, roomIds: [] }
+        ] },
+        { id: "mk-cl-11a", name: "11-A", grade: 11, dal: "Makine Bakım Onarım", assignments: [
+          { id: "mk-a-11a-1", courseId: "mk-c11-1", eligibleTeacherIds: ["mk-t1", "mk-t5"], teacherCount: 2, roomIds: [] },
+          { id: "mk-a-11a-2", courseId: "mk-c11-2", eligibleTeacherIds: ["mk-t2", "mk-t4"], teacherCount: 2, roomIds: [] },
+          { id: "mk-a-11a-3", courseId: "mk-c11-3", eligibleTeacherIds: ["mk-t5", "mk-t6"], teacherCount: 2, roomIds: [] },
+          { id: "mk-a-11a-4", courseId: "mk-c11-4", eligibleTeacherIds: ["mk-t1", "mk-t5"], teacherCount: 2, roomIds: [] }
+        ] },
+        { id: "mk-cl-12a", name: "12-A", grade: 12, dal: "Makine Bakım Onarım", schoolDays: [0, 1, 2, 3, 4], assignments: [
+          { id: "mk-a-12a-1", courseId: "mk-sec-3", eligibleTeacherIds: ["mk-t3", "mk-t2"], teacherCount: 2, roomIds: [] },
+          { id: "mk-a-12a-2", courseId: "mk-sec-4", eligibleTeacherIds: ["mk-t2", "mk-t4"], teacherCount: 2, roomIds: [] }
+        ] },
+        { id: "cl-idari", name: "İdari Görevler (Alan/Atölye Şefliği)", grade: 0, excludeFromDistribution: true, assignments: [
+          { id: "mk-a-idari-1", courseId: "mk-pbo-10", eligibleTeacherIds: ["mk-t1"], teacherCount: 1, roomIds: [] },
+          { id: "mk-a-idari-2", courseId: "mk-pbo-6", eligibleTeacherIds: ["mk-t2"], teacherCount: 1, roomIds: [] },
+          { id: "mk-a-idari-3", courseId: "mk-pbo-6", eligibleTeacherIds: ["mk-t4"], teacherCount: 1, roomIds: [] },
+          { id: "mk-a-idari-4", courseId: "mk-pbo-6", eligibleTeacherIds: ["mk-t3"], teacherCount: 1, roomIds: [] }
+        ] }
+      ];
+      mk.imzaListesi = [
+        { id: "mk-im1", ad: "Ali Osman Koç", unvan: "Alan Şefi" },
+        { id: "mk-im2", ad: "Arzu Kırıcı", unvan: "Laboratuvar Şefi" },
+        { id: "mk-im3", ad: "Gökhan Arslan", unvan: "İmalat Yöntemleri Atölye Şefi" },
+        { id: "mk-im4", ad: "Şerif Yetim", unvan: "İmalat İşlemleri Atölye Şefi" },
+        { id: "mk-im5", ad: "Seyit Ömer Şeker", unvan: "Alan Öğretmeni" },
+        { id: "mk-im6", ad: "Levent Ergin", unvan: "Teknik Müdür Yardımcısı" }
+      ];
+    }
+  }
   if (!s.aktifAlanId || !s.alanVerileri[s.aktifAlanId]) s.aktifAlanId = ALAN_TANIMLARI[0].id;
   return s;
 }
