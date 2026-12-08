@@ -229,6 +229,203 @@ function normalizeState(s) {
       ];
     }
   }
+  // Diğer 7 alanın Ders Havuzu'nun ilk veri yüklemesi (2026 Aralık, kullanıcının
+  // gönderdiği resmi çerçeve öğretim programı PDF'lerinden). Her alan için İKİ
+  // müfredat kuşağı var: "yeni" (2026 Türkiye Yüzyılı Maarif Modeli — bu seneki
+  // 9. sınıflar bunu 4 yıl boyunca takip edecek) ve "eski" (2024, hâlâ mevcut
+  // 10-11-12. sınıfların takip ettiği; kullanıcı onayıyla bu okulda Anadolu
+  // MESLEK Programı uygulanıyor, bütün saat/sınıf verisi o varyanttan alındı).
+  // Her alanın okulda FİİLEN açık olan TEK dalı kullanıcıya tek tek soruldu ve
+  // teyit edildi (bkz. CLAUDE.md "Çerçeve öğretim programı taraması" notu) —
+  // teyit edilmeyen dallar (ör. Metal'de Metal Doğrama/Alüminyum Yapı Sistemleri,
+  // Mobilya'da İç Mekân Ressamlığı, Tesisat'ta Soğutma ve İklimlendirme
+  // Sistemleri) bilerek DAHIL EDİLMEDİ. "Mesleki Gelişim Atölyesi" (9.sınıf,
+  // 2 saat) ve "İşletmelerde Mesleki Eğitim" (12.sınıf, 24 saat) tüm alanlarda
+  // ortak olup kaynak PDF'lerin alana özgü ders tablosunda ayrı modül içermediği
+  // için (atölye/işyeri dersi) elle, tutarlı şekilde eklendi — Makine alanındaki
+  // "9. Sınıf Ortak" MGA kaydıyla aynı desen. Sadece Ders Havuzu dolduruluyor;
+  // öğretmen/derslik/sınıf verisi henüz yok (kullanıcı ayrıca gönderecek).
+  if (!s.digerAlanlarDersHavuzu2026Yuklendi) {
+    s.digerAlanlarDersHavuzu2026Yuklendi = true;
+
+    const el = s.alanVerileri["alan-elektrik"];
+    if (el && el.courses.length === 0) {
+      el.courses = [
+        { id: "el-y-c9-1", code: "MGA", name: "Mesleki Gelişim Atölyesi", dal: "9. Sınıf Ortak", grade: 9, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "el-y-c9-2", code: "TRS", name: "Teknik Resim", dal: "9. Sınıf Ortak", grade: 9, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "el-y-c9-3", code: "TEE", name: "Temel Elektrik-Elektronik", dal: "9. Sınıf Ortak", grade: 9, hours: 8, blocks: [8], kusak: "yeni" },
+        { id: "el-y-c10-1", code: "EEE", name: "Elektrik-Elektronik Esasları", dal: "Alan Ortak (10-12)", grade: 10, hours: 3, blocks: [3], kusak: "yeni" },
+        { id: "el-y-c10-2", code: "BDD", name: "Bilgisayarla Devre Dizaynı", dal: "Alan Ortak (10-12)", grade: 10, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "el-y-c10-3", code: "ZAT", name: "Zayıf Akım Tesisatları", dal: "Elektrik Tesisatları ve Dağıtımı", grade: 10, hours: 5, blocks: [5], kusak: "yeni" },
+        { id: "el-y-c10-4", code: "ETP", name: "Elektrik Tesisat Projeleri", dal: "Elektrik Tesisatları ve Dağıtımı", grade: 10, hours: 3, blocks: [3], kusak: "yeni" },
+        { id: "el-y-c11-1", code: "KAT", name: "Kuvvetli Akım Tesisleri", dal: "Elektrik Tesisatları ve Dağıtımı", grade: 11, hours: 4, blocks: [4], kusak: "yeni" },
+        { id: "el-y-c11-2", code: "KMS", name: "Kumanda Sistemleri", dal: "Elektrik Tesisatları ve Dağıtımı", grade: 11, hours: 5, blocks: [5], kusak: "yeni" },
+        { id: "el-y-c11-3", code: "PİM", name: "Pano İmalatları", dal: "Elektrik Tesisatları ve Dağıtımı", grade: 11, hours: 8, blocks: [8], kusak: "yeni" },
+        { id: "el-y-c12-1", code: "İME", name: "İşletmelerde Mesleki Eğitim", dal: "Elektrik Tesisatları ve Dağıtımı", grade: 12, hours: 24, blocks: [24], kusak: "yeni" },
+        { id: "el-e-c10-1", code: "EEE", name: "Elektrik-Elektronik Esasları", dal: "Alan Ortak (10-12)", grade: 10, hours: 3, blocks: [3], kusak: "eski" },
+        { id: "el-e-c10-2", code: "BDD", name: "Bilgisayarla Devre Dizaynı", dal: "Alan Ortak (10-12)", grade: 10, hours: 2, blocks: [2], kusak: "eski" },
+        { id: "el-e-c10-3", code: "TSA", name: "Tesisat Atölyesi", dal: "Elektrik Tesisatları ve Dağıtımı", grade: 10, hours: 8, blocks: [8], kusak: "eski" },
+        { id: "el-e-c11-1", code: "PNA", name: "Pano Atölyesi", dal: "Elektrik Tesisatları ve Dağıtımı", grade: 11, hours: 9, blocks: [9], kusak: "eski" },
+        { id: "el-e-c11-2", code: "ETP", name: "Elektrik Tesisat Projeleri", dal: "Elektrik Tesisatları ve Dağıtımı", grade: 11, hours: 4, blocks: [4], kusak: "eski" },
+        { id: "el-e-c11-3", code: "KNP", name: "Kontrol Panoları", dal: "Elektrik Tesisatları ve Dağıtımı", grade: 11, hours: 4, blocks: [4], kusak: "eski" },
+        { id: "el-e-c12-1", code: "İME", name: "İşletmelerde Mesleki Eğitim", dal: "Elektrik Tesisatları ve Dağıtımı", grade: 12, hours: 24, blocks: [24], kusak: "eski" }
+      ];
+    }
+
+    const ot = s.alanVerileri["alan-otomasyon"];
+    if (ot && ot.courses.length === 0) {
+      ot.courses = [
+        { id: "ot-y-c9-1", code: "MGA", name: "Mesleki Gelişim Atölyesi", dal: "9. Sınıf Ortak", grade: 9, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "ot-y-c9-2", code: "TRES", name: "Teknik Resim", dal: "9. Sınıf Ortak", grade: 9, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "ot-y-c9-3", code: "TELK", name: "Temel Elektronik", dal: "9. Sınıf Ortak", grade: 9, hours: 4, blocks: [4], kusak: "yeni" },
+        { id: "ot-y-c9-4", code: "TMEK", name: "Temel Mekanik", dal: "9. Sınıf Ortak", grade: 9, hours: 4, blocks: [4], kusak: "yeni" },
+        { id: "ot-y-c10-1", code: "ENKN", name: "Endüstriyel Kontrol", dal: "Endüstriyel Otomasyon Teknolojileri", grade: 10, hours: 7, blocks: [7], kusak: "yeni" },
+        { id: "ot-y-c10-2", code: "ROBP", name: "Robotik Programlama", dal: "Endüstriyel Otomasyon Teknolojileri", grade: 10, hours: 3, blocks: [3], kusak: "yeni" },
+        { id: "ot-y-c10-3", code: "MVM", name: "Modelleme ve Montaj", dal: "Endüstriyel Otomasyon Teknolojileri", grade: 10, hours: 3, blocks: [3], kusak: "yeni" },
+        { id: "ot-y-c11-1", code: "MKTU", name: "Mekatronik Uygulamalar", dal: "Endüstriyel Otomasyon Teknolojileri", grade: 11, hours: 5, blocks: [5], kusak: "yeni" },
+        { id: "ot-y-c11-2", code: "OTUR", name: "Otomatik Üretim", dal: "Endüstriyel Otomasyon Teknolojileri", grade: 11, hours: 5, blocks: [5], kusak: "yeni" },
+        { id: "ot-y-c11-3", code: "GPRG", name: "Görsel Programlama", dal: "Endüstriyel Otomasyon Teknolojileri", grade: 11, hours: 4, blocks: [4], kusak: "yeni" },
+        { id: "ot-y-c11-4", code: "PHU", name: "Pnömatik ve Hidrolik Uygulamalar", dal: "Endüstriyel Otomasyon Teknolojileri", grade: 11, hours: 3, blocks: [3], kusak: "yeni" },
+        { id: "ot-y-c12-1", code: "İME", name: "İşletmelerde Mesleki Eğitim", dal: "Endüstriyel Otomasyon Teknolojileri", grade: 12, hours: 24, blocks: [24], kusak: "yeni" },
+        { id: "ot-e-c10-1", code: "MVM", name: "Modelleme ve Montaj", dal: "Endüstriyel Otomasyon Teknolojileri", grade: 10, hours: 2, blocks: [2], kusak: "eski" },
+        { id: "ot-e-c10-2", code: "SNSR", name: "Sensörler", dal: "Endüstriyel Otomasyon Teknolojileri", grade: 10, hours: 2, blocks: [2], kusak: "eski" },
+        { id: "ot-e-c10-3", code: "ATOL", name: "Atölye", dal: "Endüstriyel Otomasyon Teknolojileri", grade: 10, hours: 9, blocks: [9], kusak: "eski" },
+        { id: "ot-e-c11-1", code: "MKTS", name: "Mekatronik Sistemler", dal: "Endüstriyel Otomasyon Teknolojileri", grade: 11, hours: 3, blocks: [3], kusak: "eski" },
+        { id: "ot-e-c11-2", code: "OTUR", name: "Otomatik Üretim", dal: "Endüstriyel Otomasyon Teknolojileri", grade: 11, hours: 5, blocks: [5], kusak: "eski" },
+        { id: "ot-e-c11-3", code: "ATOL", name: "Atölye", dal: "Endüstriyel Otomasyon Teknolojileri", grade: 11, hours: 9, blocks: [9], kusak: "eski" },
+        { id: "ot-e-c12-1", code: "İME", name: "İşletmelerde Mesleki Eğitim", dal: "Endüstriyel Otomasyon Teknolojileri", grade: 12, hours: 24, blocks: [24], kusak: "eski" }
+      ];
+    }
+
+    const md = s.alanVerileri["alan-maden"];
+    if (md && md.courses.length === 0) {
+      md.courses = [
+        { id: "md-y-c9-0", code: "MGA", name: "Mesleki Gelişim Atölyesi", dal: "9. Sınıf Ortak", grade: 9, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "md-y-c9-1", code: "MGE", name: "Madenciliğe Giriş ve Etik", dal: "9. Sınıf Ortak", grade: 9, hours: 3, blocks: [3], kusak: "yeni" },
+        { id: "md-y-c9-2", code: "MMI", name: "Madenlerde Mekanik İşlemler", dal: "9. Sınıf Ortak", grade: 9, hours: 3, blocks: [3], kusak: "yeni" },
+        { id: "md-y-c9-3", code: "TRES", name: "Teknik Resim", dal: "9. Sınıf Ortak", grade: 9, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "md-y-c9-4", code: "GJEO", name: "Genel Jeoloji", dal: "9. Sınıf Ortak", grade: 9, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "md-y-c10-1", code: "YUMI", name: "Yer Üstü Maden İşlemleri", dal: "Madencilik", grade: 10, hours: 4, blocks: [4], kusak: "yeni" },
+        { id: "md-y-c10-2", code: "TSON", name: "Temel Sondaj İşlemleri", dal: "Madencilik", grade: 10, hours: 3, blocks: [3], kusak: "yeni" },
+        { id: "md-y-c10-3", code: "BDC", name: "Bilgisayar Destekli Çizim", dal: "Madencilik", grade: 10, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "md-y-c10-4", code: "MEMM", name: "Makine Elemanları ve Maden Makineleri", dal: "Madencilik", grade: 10, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "md-y-c10-5", code: "MTOP", name: "Maden Topografyası", dal: "Madencilik", grade: 10, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "md-y-c11-1", code: "CHZE", name: "Cevher Hazırlama ve Zenginleştirme", dal: "Madencilik", grade: 11, hours: 5, blocks: [5], kusak: "yeni" },
+        { id: "md-y-c11-2", code: "YAMI", name: "Yer Altı Maden İşlemleri", dal: "Madencilik", grade: 11, hours: 6, blocks: [6], kusak: "yeni" },
+        { id: "md-y-c11-3", code: "TELK", name: "Temel Elektrik", dal: "Madencilik", grade: 11, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "md-y-c11-4", code: "HPNO", name: "Hidrolik-Pnömatik", dal: "Madencilik", grade: 11, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "md-y-c11-5", code: "MLZB", name: "Malzeme Bilgisi", dal: "Madencilik", grade: 11, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "md-y-c12-1", code: "İME", name: "İşletmelerde Mesleki Eğitim", dal: "Madencilik", grade: 12, hours: 24, blocks: [24], kusak: "yeni" },
+        { id: "md-e-c10-1", code: "TMI", name: "Temel Mekanik İşlemler", dal: "Madencilik", grade: 10, hours: 2, blocks: [2], kusak: "eski" },
+        { id: "md-e-c10-2", code: "YAMI", name: "Yer Altı Maden İşlemleri", dal: "Madencilik", grade: 10, hours: 6, blocks: [6], kusak: "eski" },
+        { id: "md-e-c10-3", code: "MTOP", name: "Maden Topoğrafyası", dal: "Madencilik", grade: 10, hours: 3, blocks: [3], kusak: "eski" },
+        { id: "md-e-c10-4", code: "BDC", name: "Bilgisayar Destekli Çizim", dal: "Madencilik", grade: 10, hours: 2, blocks: [2], kusak: "eski" },
+        { id: "md-e-c11-1", code: "YUMI", name: "Yer Üstü Maden İşlemleri", dal: "Madencilik", grade: 11, hours: 6, blocks: [6], kusak: "eski" },
+        { id: "md-e-c11-2", code: "SOND", name: "Sondaj", dal: "Madencilik", grade: 11, hours: 3, blocks: [3], kusak: "eski" },
+        { id: "md-e-c11-3", code: "HPNO", name: "Hidrolik Pnömatik", dal: "Madencilik", grade: 11, hours: 2, blocks: [2], kusak: "eski" },
+        { id: "md-e-c11-4", code: "TELK", name: "Temel Elektrik", dal: "Madencilik", grade: 11, hours: 2, blocks: [2], kusak: "eski" },
+        { id: "md-e-c11-5", code: "CZEN", name: "Cevher Zenginleştirme", dal: "Madencilik", grade: 11, hours: 4, blocks: [4], kusak: "eski" },
+        { id: "md-e-c12-1", code: "İME", name: "İşletmelerde Mesleki Eğitim", dal: "Madencilik", grade: 12, hours: 24, blocks: [24], kusak: "eski" }
+      ];
+    }
+
+    const mt = s.alanVerileri["alan-metal"];
+    if (mt && mt.courses.length === 0) {
+      mt.courses = [
+        { id: "mt-y-c9-0", code: "MGA", name: "Mesleki Gelişim Atölyesi", dal: "9. Sınıf Ortak", grade: 9, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "mt-y-c9-1", code: "TRES", name: "Teknik Resim", dal: "9. Sınıf Ortak", grade: 9, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "mt-y-c9-2", code: "EMB", name: "Endüstriyel Malzeme Bilgisi", dal: "9. Sınıf Ortak", grade: 9, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "mt-y-c9-3", code: "TMI", name: "Temel Metal İşlemleri", dal: "9. Sınıf Ortak", grade: 9, hours: 6, blocks: [6], kusak: "yeni" },
+        { id: "mt-y-c10-1", code: "B2BT", name: "Bilgisayarda İki Boyutlu Tasarım", dal: "Kaynak Teknolojisi", grade: 10, hours: 4, blocks: [4], kusak: "yeni" },
+        { id: "mt-y-c10-2", code: "KYIL", name: "Kaynak İlkeleri", dal: "Kaynak Teknolojisi", grade: 10, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "mt-y-c10-3", code: "TKIS", name: "Temel Kaynak İşlemleri", dal: "Kaynak Teknolojisi", grade: 10, hours: 7, blocks: [7], kusak: "yeni" },
+        { id: "mt-y-c11-1", code: "B3BT", name: "Bilgisayarda Üç Boyutlu Tasarım", dal: "Kaynak Teknolojisi", grade: 11, hours: 4, blocks: [4], kusak: "yeni" },
+        { id: "mt-y-c11-2", code: "GKMAK", name: "Gaz Korumalı Metal Ark Kaynağı", dal: "Kaynak Teknolojisi", grade: 11, hours: 8, blocks: [8], kusak: "yeni" },
+        { id: "mt-y-c11-3", code: "IFV", name: "İmalatta Form Verme", dal: "Kaynak Teknolojisi", grade: 11, hours: 5, blocks: [5], kusak: "yeni" },
+        { id: "mt-y-c12-1", code: "İME", name: "İşletmelerde Mesleki Eğitim", dal: "Kaynak Teknolojisi", grade: 12, hours: 24, blocks: [24], kusak: "yeni" },
+        { id: "mt-e-c10-1", code: "TKT", name: "Temel Kaynak Teknolojisi", dal: "Kaynakçılık", grade: 10, hours: 2, blocks: [2], kusak: "eski" },
+        { id: "mt-e-c10-2", code: "TKA", name: "Temel Kaynak Atölyesi", dal: "Kaynakçılık", grade: 10, hours: 7, blocks: [7], kusak: "eski" },
+        { id: "mt-e-c10-3", code: "BKM", name: "Bilgisayarda Katı Modelleme", dal: "Kaynakçılık", grade: 10, hours: 4, blocks: [4], kusak: "eski" },
+        { id: "mt-e-c11-1", code: "AKT", name: "Ark Kaynak Teknolojisi", dal: "Kaynakçılık", grade: 11, hours: 2, blocks: [2], kusak: "eski" },
+        { id: "mt-e-c11-2", code: "AKA", name: "Ark Kaynak Atölyesi", dal: "Kaynakçılık", grade: 11, hours: 7, blocks: [7], kusak: "eski" },
+        { id: "mt-e-c11-3", code: "GKT", name: "Gaz Korumalı Kaynak Teknolojisi", dal: "Kaynakçılık", grade: 11, hours: 2, blocks: [2], kusak: "eski" },
+        { id: "mt-e-c11-4", code: "GKA", name: "Gaz Korumalı Kaynak Atölyesi", dal: "Kaynakçılık", grade: 11, hours: 6, blocks: [6], kusak: "eski" },
+        { id: "mt-e-c12-1", code: "İME", name: "İşletmelerde Mesleki Eğitim", dal: "Kaynakçılık", grade: 12, hours: 24, blocks: [24], kusak: "eski" }
+      ];
+    }
+
+    const mb = s.alanVerileri["alan-mobilya"];
+    if (mb && mb.courses.length === 0) {
+      mb.courses = [
+        { id: "mb-y-c9-0", code: "MGA", name: "Mesleki Gelişim Atölyesi", dal: "9. Sınıf Ortak", grade: 9, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "mb-y-c9-1", code: "TRES", name: "Teknik Resim", dal: "9. Sınıf Ortak", grade: 9, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "mb-y-c9-2", code: "BABÇ", name: "Bilgisayarda Ahşap Birleştirme Çizimi", dal: "9. Sınıf Ortak", grade: 9, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "mb-y-c9-3", code: "TAHU", name: "Temel Ahşap Uygulamaları", dal: "9. Sınıf Ortak", grade: 9, hours: 6, blocks: [6], kusak: "yeni" },
+        { id: "mb-y-c10-1", code: "BTMÇ", name: "Bilgisayarda Temel Mobilya Çizimi", dal: "Mobilya Üretim Teknolojisi", grade: 10, hours: 4, blocks: [4], kusak: "yeni" },
+        { id: "mb-y-c10-2", code: "AİM", name: "Ahşap İşleme Makineleri", dal: "Mobilya Üretim Teknolojisi", grade: 10, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "mb-y-c10-3", code: "MMÜ", name: "Masif Mobilya Üretimi", dal: "Mobilya Üretim Teknolojisi", grade: 10, hours: 7, blocks: [7], kusak: "yeni" },
+        { id: "mb-y-c11-1", code: "BİMR", name: "Bilgisayarda İç Mekân Resmi", dal: "Mobilya Üretim Teknolojisi", grade: 11, hours: 3, blocks: [3], kusak: "yeni" },
+        { id: "mb-y-c11-2", code: "BKÜG", name: "Bilgisayar Kontrollü Üretime Giriş", dal: "Mobilya Üretim Teknolojisi", grade: 11, hours: 3, blocks: [3], kusak: "yeni" },
+        { id: "mb-y-c11-3", code: "MGB", name: "Malzeme ve Gereç Bilgisi", dal: "Mobilya Üretim Teknolojisi", grade: 11, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "mb-y-c11-4", code: "PMÜ", name: "Panel Mobilya Üretimi", dal: "Mobilya Üretim Teknolojisi", grade: 11, hours: 9, blocks: [9], kusak: "yeni" },
+        { id: "mb-y-c12-1", code: "İME", name: "İşletmelerde Mesleki Eğitim", dal: "Mobilya Üretim Teknolojisi", grade: 12, hours: 24, blocks: [24], kusak: "yeni" },
+        { id: "mb-e-c10-1", code: "MKB", name: "Makine Bilgisi", dal: "Mobilya Üretim Teknolojisi", grade: 10, hours: 2, blocks: [2], kusak: "eski" },
+        { id: "mb-e-c10-2", code: "BTMÇ", name: "Bilgisayarlı Temel Mobilya Çizimi", dal: "Mobilya Üretim Teknolojisi", grade: 10, hours: 4, blocks: [4], kusak: "eski" },
+        { id: "mb-e-c10-3", code: "MMÜ", name: "Masif Mobilya Üretimi", dal: "Mobilya Üretim Teknolojisi", grade: 10, hours: 7, blocks: [7], kusak: "eski" },
+        { id: "mb-e-c11-1", code: "TMB", name: "Tasarım ve Malzeme Bilgisi", dal: "Mobilya Üretim Teknolojisi", grade: 11, hours: 2, blocks: [2], kusak: "eski" },
+        { id: "mb-e-c11-2", code: "CNC", name: "Bilgisayar Kontrollü Makinelerde Üretim (CNC)", dal: "Mobilya Üretim Teknolojisi", grade: 11, hours: 4, blocks: [4], kusak: "eski" },
+        { id: "mb-e-c11-3", code: "BİMR", name: "Bilgisayarlı İç Mekân Resmi", dal: "Mobilya Üretim Teknolojisi", grade: 11, hours: 3, blocks: [3], kusak: "eski" },
+        { id: "mb-e-c11-4", code: "PMÜ", name: "Panel Mobilya Üretimi", dal: "Mobilya Üretim Teknolojisi", grade: 11, hours: 8, blocks: [8], kusak: "eski" },
+        { id: "mb-e-c12-1", code: "İME", name: "İşletmelerde Mesleki Eğitim", dal: "Mobilya Üretim Teknolojisi", grade: 12, hours: 24, blocks: [24], kusak: "eski" }
+      ];
+    }
+
+    const ts = s.alanVerileri["alan-tesisat"];
+    if (ts && ts.courses.length === 0) {
+      ts.courses = [
+        { id: "ts-y-c9-0", code: "MGA", name: "Mesleki Gelişim Atölyesi", dal: "9. Sınıf Ortak", grade: 9, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "ts-y-c9-1", code: "TR", name: "Teknik Resim", dal: "9. Sınıf Ortak", grade: 9, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "ts-y-c9-2", code: "TTİ", name: "Temel Tesisat İşlemleri", dal: "9. Sınıf Ortak", grade: 9, hours: 8, blocks: [8], kusak: "yeni" },
+        { id: "ts-y-c10-1", code: "BTMR", name: "Bilgisayarda Tesisat Meslek Resmi", dal: "Tesisat ve Enerji Sistemleri", grade: 10, hours: 4, blocks: [4], kusak: "yeni" },
+        { id: "ts-y-c10-2", code: "IDGT", name: "Isıtma ve Doğal Gaz Tesisatı", dal: "Tesisat ve Enerji Sistemleri", grade: 10, hours: 7, blocks: [7], kusak: "yeni" },
+        { id: "ts-y-c10-3", code: "TİEİ", name: "Tesisat ve İklimlendirme Elektrik İşlemleri", dal: "Alan Ortak (10-12)", grade: 10, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "ts-y-c11-1", code: "GYCM", name: "Gaz Yakıcı Cihazların Montajı", dal: "Tesisat ve Enerji Sistemleri", grade: 11, hours: 6, blocks: [6], kusak: "yeni" },
+        { id: "ts-y-c11-2", code: "TP", name: "Tesisat Projeleri", dal: "Tesisat ve Enerji Sistemleri", grade: 11, hours: 3, blocks: [3], kusak: "yeni" },
+        { id: "ts-y-c11-3", code: "STS", name: "Sıhhi Tesisat Sistemleri", dal: "Tesisat ve Enerji Sistemleri", grade: 11, hours: 8, blocks: [8], kusak: "yeni" },
+        { id: "ts-y-c12-1", code: "İME", name: "İşletmelerde Mesleki Eğitim", dal: "Tesisat ve Enerji Sistemleri", grade: 12, hours: 24, blocks: [24], kusak: "yeni" },
+        { id: "ts-e-c10-1", code: "TEL", name: "Temel Elektrik", dal: "Alan Ortak (10-12)", grade: 10, hours: 2, blocks: [2], kusak: "eski" },
+        { id: "ts-e-c10-2", code: "BDTMR", name: "Bilgisayar Destekli Tesisat Meslek Resmi", dal: "Tesisat ve Enerji Sistemleri", grade: 10, hours: 4, blocks: [4], kusak: "eski" },
+        { id: "ts-e-c10-3", code: "IDGTA", name: "Isıtma ve Doğal Gaz Tesisatı Atölyesi", dal: "Tesisat ve Enerji Sistemleri", grade: 10, hours: 7, blocks: [7], kusak: "eski" },
+        { id: "ts-e-c11-1", code: "TP", name: "Tesisat Projeleri", dal: "Tesisat ve Enerji Sistemleri", grade: 11, hours: 3, blocks: [3], kusak: "eski" },
+        { id: "ts-e-c11-2", code: "GYCA", name: "Gaz Yakıcı Cihazlar Atölyesi", dal: "Tesisat ve Enerji Sistemleri", grade: 11, hours: 6, blocks: [6], kusak: "eski" },
+        { id: "ts-e-c11-3", code: "STGEA", name: "Sıhhi Tesisat ve Güneş Enerjisi Atölyesi", dal: "Tesisat ve Enerji Sistemleri", grade: 11, hours: 8, blocks: [8], kusak: "eski" },
+        { id: "ts-e-c12-1", code: "İME", name: "İşletmelerde Mesleki Eğitim", dal: "Tesisat ve Enerji Sistemleri", grade: 12, hours: 24, blocks: [24], kusak: "eski" }
+      ];
+    }
+
+    const ye = s.alanVerileri["alan-yenilenebilir"];
+    if (ye && ye.courses.length === 0) {
+      ye.courses = [
+        { id: "ye-y-c9-0", code: "MGA", name: "Mesleki Gelişim Atölyesi", dal: "9. Sınıf Ortak", grade: 9, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "ye-y-c9-1", code: "YES", name: "Yenilenebilir Enerji Sistemleri", dal: "9. Sınıf Ortak", grade: 9, hours: 8, blocks: [8], kusak: "yeni" },
+        { id: "ye-y-c9-2", code: "TR", name: "Teknik Resim", dal: "9. Sınıf Ortak", grade: 9, hours: 2, blocks: [2], kusak: "yeni" },
+        { id: "ye-y-c10-1", code: "MEE", name: "Meslek Elektrik-Elektroniği", dal: "Yenilenebilir Enerji Teknolojileri", grade: 10, hours: 4, blocks: [4], kusak: "yeni" },
+        { id: "ye-y-c10-2", code: "SKUR", name: "Santral Kurulumu", dal: "Yenilenebilir Enerji Teknolojileri", grade: 10, hours: 9, blocks: [9], kusak: "yeni" },
+        { id: "ye-y-c11-1", code: "MVM", name: "Modelleme ve Montaj", dal: "Yenilenebilir Enerji Teknolojileri", grade: 11, hours: 3, blocks: [3], kusak: "yeni" },
+        { id: "ye-y-c11-2", code: "SIST", name: "Santral İşletilmesi", dal: "Yenilenebilir Enerji Teknolojileri", grade: 11, hours: 6, blocks: [6], kusak: "yeni" },
+        { id: "ye-y-c11-3", code: "SKO", name: "Santral Kontrol ve Otomasyonu", dal: "Yenilenebilir Enerji Teknolojileri", grade: 11, hours: 8, blocks: [8], kusak: "yeni" },
+        { id: "ye-y-c12-1", code: "İME", name: "İşletmelerde Mesleki Eğitim", dal: "Yenilenebilir Enerji Teknolojileri", grade: 12, hours: 24, blocks: [24], kusak: "yeni" },
+        { id: "ye-e-c10-1", code: "ATL", name: "Atölye", dal: "Yenilenebilir Enerji Teknolojileri", grade: 10, hours: 8, blocks: [8], kusak: "eski" },
+        { id: "ye-e-c10-2", code: "MEE", name: "Meslek Elektrik-Elektroniği", dal: "Yenilenebilir Enerji Teknolojileri", grade: 10, hours: 3, blocks: [3], kusak: "eski" },
+        { id: "ye-e-c10-3", code: "TMR", name: "Teknik ve Meslek Resim", dal: "Yenilenebilir Enerji Teknolojileri", grade: 10, hours: 2, blocks: [2], kusak: "eski" },
+        { id: "ye-e-c11-1", code: "ATL", name: "Atölye", dal: "Yenilenebilir Enerji Teknolojileri", grade: 11, hours: 9, blocks: [9], kusak: "eski" },
+        { id: "ye-e-c11-2", code: "MVM", name: "Modelleme ve Montaj", dal: "Yenilenebilir Enerji Teknolojileri", grade: 11, hours: 2, blocks: [2], kusak: "eski" },
+        { id: "ye-e-c11-3", code: "SIST", name: "Santral İşletilmesi", dal: "Yenilenebilir Enerji Teknolojileri", grade: 11, hours: 6, blocks: [6], kusak: "eski" },
+        { id: "ye-e-c12-1", code: "İME", name: "İşletmelerde Mesleki Eğitim", dal: "Yenilenebilir Enerji Teknolojileri", grade: 12, hours: 24, blocks: [24], kusak: "eski" }
+      ];
+    }
+  }
+
   if (!s.aktifAlanId || !s.alanVerileri[s.aktifAlanId]) s.aktifAlanId = ALAN_TANIMLARI[0].id;
   return s;
 }

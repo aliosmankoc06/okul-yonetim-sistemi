@@ -97,6 +97,65 @@ kullanıcı kendi eliyle bir şey eklediyse veya bilerek silip boş
 bıraktıysa ASLA üzerine yazmaz (bkz. `aliosmankoc06/alan`'ın kendi
 "fix source + flag'li bir kerelik migrasyon" geleneğiyle aynı desen).
 
+## Diğer 7 alanın Ders Havuzu — çerçeve öğretim programı taraması (2026 Aralık)
+
+Kullanıcı, okuldaki 7 alanın (Makine hariç) resmî çerçeve öğretim programı
+(ÇÖP) PDF'lerini gönderdi — her alan için ÜÇ ayrı belge ("_9"/"_10"/"_11"
+son ekli), çünkü müfredat reform yılı (2026-2027) itibariyle bu sene başlayan
+9. sınıflar YENİ müfredatı (Türkiye Yüzyılı Maarif Modeli 2026) takip ediyor,
+mevcut 10. ve 11. sınıflar ise hâlâ bir önceki (2024) müfredatı takip ediyor.
+"_10" ve "_11" belgeleri incelemede AYNI 2024 belgesi çıktı (reform sadece bu
+seneki 9. sınıflardan başladığı için 10. ve 11. sınıflar aynı eski müfredata
+tabi) — yani pratikte sadece İKİ kuşak var: **"yeni"** (2026 Maarif Modeli,
+bu seneki 9'lar → 4 yıl boyunca bunu takip edecekler) ve **"eski"** (2024,
+şu an 10-11-12. sınıfta olanlar). `course.kusak` alanı ("yeni"/"eski") bunu
+ayırt eder; `course.grade` HER ZAMAN kesin bir sınıf sayısıdır (aralık değil).
+
+Kullanıcı, okulun **Anadolu Meslek Programı** uyguladığını ve her alanda
+FİİLEN açık olan TEK dalı tek tek onayladı (AskUserQuestion ile, bölüm
+bölüm soruldu):
+- Elektrik-Elektronik Teknolojisi Alanı → **Elektrik Tesisatları ve Dağıtımı**
+  (6 daldan sadece bu; "Asansör ve Elektromekanik Taşıyıcılar", "Elektronik
+  ve Haberleşme", "Endüstriyel Bakım Onarım", "Elektrikli Cihazlar Teknik
+  Servisi", "Savunma Elektronik Sistemleri" YOK)
+- Endüstriyel Otomasyon Teknolojileri Alanı → tek dalı (Endüstriyel Otomasyon
+  Teknolojileri) var
+- Maden Teknolojisi Alanı → tek dalı (Madencilik) var
+- Metal Teknolojisi Alanı → **Kaynak Teknolojisi** (yeni müfredattaki adı;
+  eski müfredatta "Kaynakçılık" — AYNI fiziksel dal). "Metal Doğrama",
+  "Metal Tasarım ve İmalat", "Alüminyum Yapı Sistemleri" YOK (son ikisi
+  zaten sadece yeni müfredatla gelen dallar, okulda açılmadı)
+- Mobilya ve İç Mekân Tasarımı Alanı → **Mobilya Üretim Teknolojisi**
+  ("İç Mekân Ressamlığı" dalı YOK)
+- Tesisat ve İklimlendirme Teknolojisi Alanı → **Tesisat ve Enerji
+  Sistemleri** ("Soğutma ve İklimlendirme Sistemleri" dalı YOK)
+- Yenilenebilir Enerji Sistemleri Alanı → tek dalı (Yenilenebilir Enerji
+  Teknolojileri) var
+
+`normalizeState()`'in sonunda bir kerelik, flag'li bir migrasyon
+(`s.digerAlanlarDersHavuzu2026Yuklendi`) bu 7 alanın `courses` dizisini,
+SADECE o alan hâlâ TAMAMEN BOŞSA (Makine'deki aynı güvenlik deseni),
+yukarıdaki onaylı dalın hem "yeni" hem "eski" kuşak derslerini resmî
+ÇÖP'lerden PDF okuyarak dolduruyor. Her ders kaydında `dal` alanı ya
+"9. Sınıf Ortak" (alan ortak 9.sınıf dersleri), ya onaylı dal adının
+kendisi, ya da "Alan Ortak (10-12)" (birden fazla dala ortak okutulan ders,
+ör. Elektrik'teki "Elektrik-Elektronik Esasları") olabilir — bu alan SADECE
+görsel/bilgi amaçlıdır, scheduler.js hiç okumaz (grep ile doğrulandı).
+
+"Mesleki Gelişim Atölyesi" (9.sınıf, 2 saat) ve "İşletmelerde Mesleki
+Eğitim" (12.sınıf, 24 saat) her alanın kendi ÇÖP'ündeki alana-özgü ders
+tablosunda AYRI bir modül/öğrenme birimi içermediği için (atölye/işyeri
+dersi, Makine'deki "9. Sınıf Ortak" MGA kaydıyla aynı desen) elle,
+TUTARLI şekilde her 7 alana da eklendi — her sınıf seviyesi için resmî
+"Meslek Ders Saati Toplamı" (9:12, 10:13, 11:17, 12:24 — bu rakamlar
+TÜM 7 alanda aynı, Anadolu Meslek Programı'nın millî standardı) ile
+Playwright'ta birebir doğrulandı.
+
+**Henüz eklenmeyenler:** öğretmen listesi, derslik/atölye listesi, sınıf
+listesi + ders ataması — bunlar için gerçek/güncel veri yoktu, kullanıcı
+ayrıca gönderecek (bkz. "Veri girişi akışı" altta). Yani şu an bu 7 alanın
+Ders Havuzu dolu ama Öğretmenler/Sınıflar/Derslikler sekmeleri hâlâ boş.
+
 ## Veri girişi akışı
 
 Ali Osman Koç her alan için şunları gönderir, buraya (o alanı aktif alan
