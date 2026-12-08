@@ -428,6 +428,136 @@ function normalizeState(s) {
     }
   }
 
+  // Makine'nin İKİNCİ dalı — Bilgisayarlı Makine İmalatı (B şube) — ve onun
+  // Ders Havuzu + sınıfları (2026 Aralık, kullanıcı isteği: "Makine Bakım
+  // Onarım dalıyla Bilgisayarlı Makine İmalatı dalı olduğunu unutmuşsun,
+  // B şubesini de ekle"). Kaynak: `aliosmankoc06/alan`'daki GERÇEK,
+  // düzeltilmiş veri ("Alan yönetim sisteminden çeksene o bölümü komple" —
+  // kullanıcı isteği), model.js'teki bilgisayarliMakineImalati* migrasyon
+  // zincirinin SON (düzeltilmiş) hali birebir kopyalandı: 10-11. sınıf
+  // ders saatleri oradaki son düzeltmeyle aynı (CAD 4, CNC-CAM 9, Yenilikçi
+  // İmalat Yöntemleri 4 — ilk sürümdeki 3/10/3 DEĞİL). 9-B, 9-A'daki ortak
+  // 9.sınıf müfredatını (dal ayrımından önce) paylaşır. 9-B/10-B/11-B o
+  // sistemde HÂLÂ "şubesi/öğrencisi olmayan, ileride kullanılmak üzere"
+  // (excludeFromDistribution:true) — SADECE 12-B gerçekten aktif (gerçek
+  // öğrencisi/dersleri var, orada ayrıca düzeltilip doğrulanmıştı). Aynı
+  // durum burada da birebir uygulandı.
+  if (!s.makineBmiSubesiEklendi2026) {
+    s.makineBmiSubesiEklendi2026 = true;
+    const mk = s.alanVerileri["alan-makine"];
+    if (mk && !mk.courses.some(c => c.dal === "Bilgisayarlı Makine İmalatı")) {
+      mk.courses.push(
+        { id: "mk-c10b-1", code: "BDÇ", name: "Bilgisayar Destekli Çizim", dal: "Bilgisayarlı Makine İmalatı", grade: 10, hours: 3, blocks: [3] },
+        { id: "mk-c10b-2", code: "MMR", name: "Makine Meslek Resmi", dal: "Bilgisayarlı Makine İmalatı", grade: 10, hours: 3, blocks: [3] },
+        { id: "mk-c10b-3", code: "İMİ", name: "İmalat İşlemleri", dal: "Bilgisayarlı Makine İmalatı", grade: 10, hours: 7, blocks: [7] },
+        { id: "mk-c11b-1", code: "CAD", name: "Bilgisayar Destekli Tasarım (CAD)", dal: "Bilgisayarlı Makine İmalatı", grade: 11, hours: 4, blocks: [4] },
+        { id: "mk-c11b-2", code: "CNC", name: "Bilgisayar Kontrollü Üretim (CNC-CAM)", dal: "Bilgisayarlı Makine İmalatı", grade: 11, hours: 9, blocks: [9] },
+        { id: "mk-c11b-3", code: "YİY", name: "Yenilikçi İmalat Yöntemleri", dal: "Bilgisayarlı Makine İmalatı", grade: 11, hours: 4, blocks: [4] }
+      );
+    }
+    if (mk && !mk.classes.some(c => c.id === "mk-cl-9b")) {
+      const tumOgretmenler = mk.teachers.map(t => t.id);
+      mk.classes.push(
+        { id: "mk-cl-9b", name: "9-B", grade: 9, dal: "9. Sınıf Ortak", excludeFromDistribution: true, assignments: [
+          { id: "mk-a-9b-1", courseId: "mk-c9-1", eligibleTeacherIds: tumOgretmenler.slice(), teacherCount: 1, roomIds: [] },
+          { id: "mk-a-9b-2", courseId: "mk-c9-2", eligibleTeacherIds: tumOgretmenler.slice(), teacherCount: 1, roomIds: [] },
+          { id: "mk-a-9b-3", courseId: "mk-c9-3", eligibleTeacherIds: tumOgretmenler.slice(), teacherCount: 1, roomIds: [] }
+        ] },
+        { id: "mk-cl-10b", name: "10-B", grade: 10, dal: "Bilgisayarlı Makine İmalatı", excludeFromDistribution: true, assignments: [
+          { id: "mk-a-10b-1", courseId: "mk-c10b-1", eligibleTeacherIds: tumOgretmenler.slice(), teacherCount: 1, roomIds: [] },
+          { id: "mk-a-10b-2", courseId: "mk-c10b-2", eligibleTeacherIds: tumOgretmenler.slice(), teacherCount: 1, roomIds: [] },
+          { id: "mk-a-10b-3", courseId: "mk-c10b-3", eligibleTeacherIds: tumOgretmenler.slice(), teacherCount: 1, roomIds: [] }
+        ] },
+        { id: "mk-cl-11b", name: "11-B", grade: 11, dal: "Bilgisayarlı Makine İmalatı", excludeFromDistribution: true, assignments: [
+          { id: "mk-a-11b-1", courseId: "mk-c11b-1", eligibleTeacherIds: tumOgretmenler.slice(), teacherCount: 1, roomIds: [] },
+          { id: "mk-a-11b-2", courseId: "mk-c11b-2", eligibleTeacherIds: tumOgretmenler.slice(), teacherCount: 1, roomIds: [] },
+          { id: "mk-a-11b-3", courseId: "mk-c11b-3", eligibleTeacherIds: tumOgretmenler.slice(), teacherCount: 1, roomIds: [] }
+        ] },
+        { id: "mk-cl-12b", name: "12-B", grade: 12, dal: "Bilgisayarlı Makine İmalatı", assignments: [
+          { id: "mk-a-12b-1", courseId: "mk-sec-3", eligibleTeacherIds: ["mk-t3"], teacherCount: 1, roomIds: [] },
+          { id: "mk-a-12b-2", courseId: "mk-sec-4", eligibleTeacherIds: ["mk-t3"], teacherCount: 1, roomIds: [] }
+        ] }
+      );
+    }
+  }
+
+  // Diğer 7 alanın sınıfları + ders ataması (2026 Aralık, kullanıcı
+  // isteği: okuldaki gerçek şube harfleri tek tek verildi — Elektrik C ve
+  // D [tek dalı iki paralel şube olarak okutuyor, Makine'nin aksine bu İKİ
+  // AYRI DAL DEĞİL], Otomasyon O, Maden M, Metal F, Mobilya H, Tesisat T,
+  // Yenilenebilir Enerji Y; "sadece bizim bölüm [Makine] iki dal olarak"
+  // diye kullanıcı açıkça belirtti. Bu 7 alanın HER BİRİ yıllarca gerçek
+  // öğrencilerle çalışıyor (Makine'nin yeni açılan B dalının aksine
+  // "henüz öğrencisi olmayan" bir durum YOK) — o yüzden hepsi başından
+  // itibaren AKTİF (excludeFromDistribution yok). 9.sınıf dersleri "yeni"
+  // (2026 Maarif Modeli) kuşaktan, 10-11-12.sınıf dersleri "eski" (2024)
+  // kuşaktan seçildi (bkz. CLAUDE.md, "Çerçeve öğretim programı taraması").
+  // Öğretmen/derslik verisi HENÜZ YOK (kullanıcı ayrıca gönderecek) —
+  // eligibleTeacherIds bilerek BOŞ bırakıldı, uydurma isim YOK.
+  if (!s.diger7AlanSiniflariEklendi2026) {
+    s.diger7AlanSiniflariEklendi2026 = true;
+    const subeliSiniflarEkle = (alanId, subeHarfleri, dersSetleri) => {
+      const alan = s.alanVerileri[alanId];
+      if (!alan || alan.classes.length > 0) return;
+      subeHarfleri.forEach(sube => {
+        [9, 10, 11, 12].forEach(grade => {
+          const dersler = dersSetleri[grade];
+          alan.classes.push({
+            id: uid("cl"),
+            name: grade + "-" + sube,
+            grade: grade,
+            dal: dersler.dal,
+            assignments: dersler.courses.map(c => ({ id: uid("a"), courseId: c.id, eligibleTeacherIds: [], teacherCount: 1, roomIds: [] }))
+          });
+        });
+      });
+    };
+    const bul = (alanId, idPrefix) => s.alanVerileri[alanId] ? s.alanVerileri[alanId].courses.filter(c => c.id.startsWith(idPrefix)) : [];
+
+    subeliSiniflarEkle("alan-elektrik", ["C", "D"], {
+      9: { dal: "9. Sınıf Ortak", courses: bul("alan-elektrik", "el-y-c9-") },
+      10: { dal: "Elektrik Tesisatları ve Dağıtımı", courses: bul("alan-elektrik", "el-e-c10-") },
+      11: { dal: "Elektrik Tesisatları ve Dağıtımı", courses: bul("alan-elektrik", "el-e-c11-") },
+      12: { dal: "Elektrik Tesisatları ve Dağıtımı", courses: bul("alan-elektrik", "el-e-c12-") }
+    });
+    subeliSiniflarEkle("alan-otomasyon", ["O"], {
+      9: { dal: "9. Sınıf Ortak", courses: bul("alan-otomasyon", "ot-y-c9-") },
+      10: { dal: "Endüstriyel Otomasyon Teknolojileri", courses: bul("alan-otomasyon", "ot-e-c10-") },
+      11: { dal: "Endüstriyel Otomasyon Teknolojileri", courses: bul("alan-otomasyon", "ot-e-c11-") },
+      12: { dal: "Endüstriyel Otomasyon Teknolojileri", courses: bul("alan-otomasyon", "ot-e-c12-") }
+    });
+    subeliSiniflarEkle("alan-maden", ["M"], {
+      9: { dal: "9. Sınıf Ortak", courses: bul("alan-maden", "md-y-c9-") },
+      10: { dal: "Madencilik", courses: bul("alan-maden", "md-e-c10-") },
+      11: { dal: "Madencilik", courses: bul("alan-maden", "md-e-c11-") },
+      12: { dal: "Madencilik", courses: bul("alan-maden", "md-e-c12-") }
+    });
+    subeliSiniflarEkle("alan-metal", ["F"], {
+      9: { dal: "9. Sınıf Ortak", courses: bul("alan-metal", "mt-y-c9-") },
+      10: { dal: "Kaynakçılık", courses: bul("alan-metal", "mt-e-c10-") },
+      11: { dal: "Kaynakçılık", courses: bul("alan-metal", "mt-e-c11-") },
+      12: { dal: "Kaynakçılık", courses: bul("alan-metal", "mt-e-c12-") }
+    });
+    subeliSiniflarEkle("alan-mobilya", ["H"], {
+      9: { dal: "9. Sınıf Ortak", courses: bul("alan-mobilya", "mb-y-c9-") },
+      10: { dal: "Mobilya Üretim Teknolojisi", courses: bul("alan-mobilya", "mb-e-c10-") },
+      11: { dal: "Mobilya Üretim Teknolojisi", courses: bul("alan-mobilya", "mb-e-c11-") },
+      12: { dal: "Mobilya Üretim Teknolojisi", courses: bul("alan-mobilya", "mb-e-c12-") }
+    });
+    subeliSiniflarEkle("alan-tesisat", ["T"], {
+      9: { dal: "9. Sınıf Ortak", courses: bul("alan-tesisat", "ts-y-c9-") },
+      10: { dal: "Tesisat ve Enerji Sistemleri", courses: bul("alan-tesisat", "ts-e-c10-") },
+      11: { dal: "Tesisat ve Enerji Sistemleri", courses: bul("alan-tesisat", "ts-e-c11-") },
+      12: { dal: "Tesisat ve Enerji Sistemleri", courses: bul("alan-tesisat", "ts-e-c12-") }
+    });
+    subeliSiniflarEkle("alan-yenilenebilir", ["Y"], {
+      9: { dal: "9. Sınıf Ortak", courses: bul("alan-yenilenebilir", "ye-y-c9-") },
+      10: { dal: "Yenilenebilir Enerji Teknolojileri", courses: bul("alan-yenilenebilir", "ye-e-c10-") },
+      11: { dal: "Yenilenebilir Enerji Teknolojileri", courses: bul("alan-yenilenebilir", "ye-e-c11-") },
+      12: { dal: "Yenilenebilir Enerji Teknolojileri", courses: bul("alan-yenilenebilir", "ye-e-c12-") }
+    });
+  }
+
   if (!s.aktifAlanId || !s.alanVerileri[s.aktifAlanId]) s.aktifAlanId = ALAN_TANIMLARI[0].id;
   return s;
 }

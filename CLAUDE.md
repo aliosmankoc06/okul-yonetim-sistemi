@@ -190,6 +190,49 @@ sistemindeki AYNI, kanıtlanmış desenlerle eklendi:
   olduğu için yazdırılan hali tüm sınıfların özet tablosu (sınıf/dal/
   atanmış dersler/toplam saat).
 
+## Okuldaki gerçek şubeler + Makine'nin 2. dalı (2026 Aralık)
+
+Kullanıcı okuldaki GERÇEK şube harflerini tek tek verdi (sesli mesaj,
+birkaç tur netleştirme sonrası):
+
+- **Makine**: A = Makine Bakım Onarım dalı, B = **Bilgisayarlı Makine
+  İmalatı dalı** (kullanıcı: "Makine Bakım Onarım dalıyla Bilgisayarlı
+  Makine İmalatı dalı olduğunu unutmuşsun" — B şubesi hiç yoktu, eklendi).
+  **SADECE Makine'de 2 ayrı DAL var** — kullanıcı açıkça belirtti ("iki
+  dal olarak sadece bizim bölüm var").
+- **Elektrik**: C ve D — bunlar 2 ayrı dal DEĞİL, Elektrik Tesisatları ve
+  Dağıtımı dalının 2 paralel ŞUBESİ (aynı ders/saat, iki ayrı sınıf seti).
+- **Otomasyon**: O · **Maden**: M · **Metal**: F · **Mobilya**: H ·
+  **Tesisat**: T · **Yenilenebilir Enerji**: Y — hepsi tek şube.
+
+`normalizeState()`'te iki yeni, birbirinden bağımsız flag'li migrasyon:
+
+1. **`s.makineBmiSubesiEklendi2026`** — Makine'nin BMI dalı Ders
+   Havuzu'na (10.sınıf: Bilgisayar Destekli Çizim 3sa/Makine Meslek Resmi
+   3sa/İmalat İşlemleri 7sa; 11.sınıf: CAD 4sa/CNC-CAM 9sa/Yenilikçi
+   İmalat Yöntemleri 4sa) ve 9-B/10-B/11-B/12-B sınıflarına ekleniyor.
+   Kaynak: `aliosmankoc06/alan`'daki model.js — kullanıcı isteği ("Alan
+   yönetim sisteminden çeksene o bölümü komple") üzerine o sistemin KENDİ
+   migrasyon zincirinin SON, düzeltilmiş hali (ilk sürümdeki 3/10/3 saat
+   DEĞİL, düzeltilmiş 4/9/4) birebir buraya taşındı. **9-B/10-B/11-B
+   `excludeFromDistribution:true`** — o sistemde hâlâ "şubesi/öğrencisi
+   olmayan, ileride kullanılmak üzere" durumunda; **12-B AKTİF** (gerçek
+   öğrencisi/dersleri var, o sistemde ayrıca doğrulanmıştı) — öğretmeni de
+   oradaki gibi SADECE Gökhan Arslan (mk-t3).
+2. **`s.diger7AlanSiniflariEklendi2026`** — diğer 7 alanın hepsine
+   (Elektrik'te C+D olmak üzere) 9-12. sınıf sınıfları, kendi Ders
+   Havuzu'ndaki doğru kuşaktan (9.sınıf "yeni" 2026 Maarif Modeli,
+   10-11-12.sınıf "eski" 2024) ders atamalarıyla birlikte eklendi. Bu 7
+   alan Makine'nin B dalının aksine YILLARDIR gerçek öğrencilerle
+   çalışıyor, o yüzden HİÇBİRİ `excludeFromDistribution` değil — hepsi
+   aktif. `eligibleTeacherIds` bilerek BOŞ bırakıldı (bu alanlarda henüz
+   hiç öğretmen yok, uydurma isim YOK) — kullanıcı öğretmen listesini
+   gönderince "Sınıflar ve Ders Atama"dan doldurulacak.
+
+Her alanda sınıf başına toplam ders saati (Playwright'ta doğrulandı):
+9.sınıf 12, 10.sınıf 13, 11.sınıf 17, 12.sınıf 24 — bu, Anadolu Meslek
+Programı'nın TÜM alanlarda aynı olan millî standart toplamı, tesadüf değil.
+
 ## Veri girişi akışı
 
 Ali Osman Koç her alan için şunları gönderir, buraya (o alanı aktif alan
