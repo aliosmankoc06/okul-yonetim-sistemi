@@ -51,7 +51,7 @@ const ALAN_TANIMLARI = [
   { id: "alan-elektrik", ad: "Elektrik-Elektronik Teknolojisi Alanı" },
   { id: "alan-otomasyon", ad: "Otomasyon Teknolojileri Alanı" },
   { id: "alan-yenilenebilir", ad: "Yenilenebilir Enerji Sistemleri Alanı" },
-  { id: "alan-tesisat", ad: "Sıhhi Tesisat ve İklimlendirme Teknolojisi Alanı" },
+  { id: "alan-tesisat", ad: "Tesisat ve İklimlendirme Teknolojisi Alanı" },
   { id: "alan-metal", ad: "Metal Teknolojisi Alanı" },
   { id: "alan-mobilya", ad: "Mobilya ve İç Dekorasyon Teknolojisi Alanı" },
   { id: "alan-maden", ad: "Maden Teknolojisi Alanı" }
