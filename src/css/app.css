@@ -84,6 +84,35 @@ a:hover{text-decoration:underline;}
 .save-status-bar{padding:12px 17px 13px;border-bottom:1px solid rgba(255,255,255,0.09);display:flex;flex-direction:column;gap:8px;}
 .save-status-bar .small{color:#93A0BC;text-align:center;}
 
+.undo-redo-bar{display:flex;gap:6px;}
+.undo-redo-btn{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:5px;
+  background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:9px;
+  color:#D7DCEA;font-size:12px;font-weight:600;padding:7px 8px;cursor:pointer;font-family:inherit;
+  transition:background .15s ease,border-color .15s ease;
+}
+.undo-redo-btn:hover:not(:disabled){background:rgba(255,255,255,0.11);border-color:rgba(255,255,255,0.2);}
+.undo-redo-btn:disabled{opacity:.35;cursor:default;}
+.undo-redo-btn .nav-icon{width:14px;height:14px;flex-shrink:0;}
+
+.yil-chip{
+  display:flex;align-items:center;gap:6px;width:100%;
+  background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:9px;
+  color:#D7DCEA;font-size:12px;font-weight:600;padding:8px 10px;cursor:pointer;font-family:inherit;
+  transition:background .15s ease,border-color .15s ease;
+}
+.yil-chip:hover{background:rgba(255,255,255,0.11);border-color:rgba(255,255,255,0.2);}
+.yil-chip-ad{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.yil-chip .nav-icon{width:13px;height:13px;flex-shrink:0;color:#8C98B8;}
+
+#arsiv-banner:empty{display:none;}
+.arsiv-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  width:100%;padding:11px 20px;box-sizing:border-box;
+  background:var(--warn-bg);color:var(--warn);border-bottom:1px solid var(--warn);font-size:12.5px;font-weight:600;
+}
+.arsiv-banner .btn{flex-shrink:0;}
+
 .alan-switcher{padding:10px 17px 13px 14px;border-bottom:1px solid rgba(255,255,255,0.09);}
 .alan-switcher label{display:block;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#7986A6;margin-bottom:5px;font-weight:600;}
 .alan-switcher select{width:100%;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:8px;color:#fff;font-size:12.5px;padding:7px 9px;font-family:inherit;}

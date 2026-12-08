@@ -87,6 +87,7 @@ function defaultState() {
       mebLogo: ""
     },
     alanAdlariOverride: {},
+    ogretimYili: "",
     aktifAlanId: ALAN_TANIMLARI[0].id,
     alanVerileri
   };
@@ -110,6 +111,7 @@ function normalizeState(s) {
   if (typeof s.kurumBilgileri.logo !== "string") s.kurumBilgileri.logo = "";
   if (typeof s.kurumBilgileri.mebLogo !== "string") s.kurumBilgileri.mebLogo = "";
   if (!s.alanAdlariOverride) s.alanAdlariOverride = {};
+  if (typeof s.ogretimYili !== "string") s.ogretimYili = "";
   if (!s.alanVerileri) s.alanVerileri = {};
   ALAN_TANIMLARI.forEach(a => {
     if (!s.alanVerileri[a.id]) s.alanVerileri[a.id] = bosAlanVerisi();
@@ -448,14 +450,168 @@ function loadState() {
   } catch (e) { return null; }
 }
 let sonKayitZamani = null;
+/* ============ Genel Geri Al / İleri Al ============
+   Hangi alanda/modülde/sekmede olunursa olsun çalışan çok adımlı geri al/
+   ileri al — Ali Osman Koç'un kendi Alan Yönetim Sistemi'ndeki aynı desen
+   (model.js, genelGeriAl/genelIleriAl). Her save() çağrısından ÖNCEKİ tam
+   OKUL durumunu (localStorage'a yazılmış hâliyle) bir yığında (undoStack)
+   biriktirir — bu, 8 alanın HEPSİNİ kapsar (undo tek bir alana değil, o anki
+   TÜM okul durumuna döner). Bellek şişmesin diye en fazla UNDO_STACK_MAX adım
+   saklanır. Geri al/ileri al SIRASINDA DEĞİL, yeni bir değişiklik yapılınca
+   redoStack sıfırlanır — Word'de yeni bir şey yazınca "ileri" seçeneğinin
+   kaybolması gibi. */
+let undoStack = [];
+let redoStack = [];
+let undoRedoInProgress = false;
+const UNDO_STACK_MAX = 50;
+// Arşiv Görüntüleme modunda (aşağıda, Yıl Arşivi bölümü) iken save()/
+// genelGeriAl/genelIleriAl BAŞTAN ÇIKAR — salt okunur gösterimde
+// yanlışlıkla yapılan hiçbir tıklama gerçek veriye (localStorage/undo
+// yığını) karışmasın diye, tıpkı aliosmankoc06/alan'daki aynı korumada
+// olduğu gibi.
+let arsivGoruntulemeId = null;
 function save() {
+  if (arsivGoruntulemeId) return;
   try {
+    const prevRaw = localStorage.getItem(LS_KEY);
+    if (!undoRedoInProgress) {
+      if (prevRaw) {
+        undoStack.push(prevRaw);
+        if (undoStack.length > UNDO_STACK_MAX) undoStack.shift();
+      }
+      redoStack = [];
+    }
     localStorage.setItem(LS_KEY, JSON.stringify(OKUL));
     sonKayitZamani = new Date();
     sonKayitDurumunuGoster();
+    if (typeof renderUndoRedoBar === "function") renderUndoRedoBar();
   } catch (e) {
     console.error("Kaydetme hatası:", e);
   }
+}
+function genelGeriAl() {
+  if (arsivGoruntulemeId || !undoStack.length) return;
+  const currentRaw = localStorage.getItem(LS_KEY);
+  const prevRaw = undoStack.pop();
+  let restored;
+  try { restored = normalizeState(JSON.parse(prevRaw)); } catch (e) { return; }
+  if (currentRaw) {
+    redoStack.push(currentRaw);
+    if (redoStack.length > UNDO_STACK_MAX) redoStack.shift();
+  }
+  OKUL = restored;
+  if (!OKUL.aktifAlanId || !OKUL.alanVerileri[OKUL.aktifAlanId]) OKUL.aktifAlanId = ALAN_TANIMLARI[0].id;
+  S = OKUL.alanVerileri[OKUL.aktifAlanId];
+  undoRedoInProgress = true;
+  save();
+  undoRedoInProgress = false;
+  if (typeof undoRedoEkraniGuncelle === "function") undoRedoEkraniGuncelle();
+}
+function genelIleriAl() {
+  if (arsivGoruntulemeId || !redoStack.length) return;
+  const currentRaw = localStorage.getItem(LS_KEY);
+  const nextRaw = redoStack.pop();
+  let restored;
+  try { restored = normalizeState(JSON.parse(nextRaw)); } catch (e) { return; }
+  if (currentRaw) {
+    undoStack.push(currentRaw);
+    if (undoStack.length > UNDO_STACK_MAX) undoStack.shift();
+  }
+  OKUL = restored;
+  if (!OKUL.aktifAlanId || !OKUL.alanVerileri[OKUL.aktifAlanId]) OKUL.aktifAlanId = ALAN_TANIMLARI[0].id;
+  S = OKUL.alanVerileri[OKUL.aktifAlanId];
+  undoRedoInProgress = true;
+  save();
+  undoRedoInProgress = false;
+  if (typeof undoRedoEkraniGuncelle === "function") undoRedoEkraniGuncelle();
+}
+/* ============ Yıl Arşivi (Dönem Arşivi benzeri) ============
+   Ali Osman Koç'un kendi Alan Yönetim Sistemi'ndeki "Yeni Öğretim Yılına
+   Geç" ile AYNI, kasıtlı olarak MUHAFAZAKAR mantık: öğretim yılı etiketi
+   değişir, geçiş ÖNCESİ TÜM okulun (8 alan) hali otomatik arşivlenir —
+   ama sınıflar/ders atamaları/programlar OLDUĞU GİBİ kalır, sınıfları bir
+   üst seviyeye taşımak (9-A'yı 10-A yapmak vb.) kullanıcının kendi
+   elleriyle "Sınıflar ve Ders Atama"dan yapacağı bir iştir (otomatik
+   tahmin yapılmaz — her okulun/alanın şube adlandırması farklı olabilir,
+   yanlış bir otomatik eşleme veri bozar).
+   Arşiv kaydı, ana OKUL kaydının (her save()'de yazılan LS_KEY) İÇİNE
+   GÖMÜLMEZ — ayrı bir localStorage anahtarında tutulur. aliosmankoc06/alan
+   sisteminde "arşiv her save()'de ana kayda gömülüyordu" hatası (katlanarak
+   büyüme, bkz. o projenin CLAUDE.md'si) burada en baştan böyle önlenmiş
+   olur; bu sistemde veri hacmi zaten çok daha küçük (sadece ders programı)
+   olduğu için IndexedDB'ye gerek duyulmadı. */
+const OKUL_ARSIV_KEY = "okul-sistem-arsiv-v1";
+function okulArsivListesiYukle() {
+  try {
+    const raw = localStorage.getItem(OKUL_ARSIV_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+function okulArsivListesiKaydet(liste) {
+  try { localStorage.setItem(OKUL_ARSIV_KEY, JSON.stringify(liste)); } catch (e) { console.error("Arşiv kaydetme hatası:", e); }
+}
+// hangiOkul: arşivlenecek OKUL nesnesi — varsayılan canlı OKUL, ama
+// arsivCanliyaGeriYukle gibi durumlarda "geri yüklemeden önceki" ayrı bir
+// anlık görüntüyü arşivlemek için de kullanılır.
+function donemArsiviKaydet(etiket, hangiOkul) {
+  const kopya = JSON.parse(JSON.stringify(hangiOkul || OKUL));
+  const kayit = { id: uid("arsiv"), etiket: etiket.trim(), tarih: new Date().toLocaleDateString("tr-TR"), veri: kopya };
+  const liste = okulArsivListesiYukle();
+  liste.push(kayit);
+  okulArsivListesiKaydet(liste);
+  return kayit;
+}
+function donemArsiviSil(id) {
+  if (!confirm("Bu arşiv kaydı kalıcı olarak silinecek. Emin misiniz?")) return;
+  okulArsivListesiKaydet(okulArsivListesiYukle().filter(a => a.id !== id));
+  if (typeof renderYilWidget === "function") renderYilWidget();
+  if (typeof renderMain === "function") renderMain();
+}
+/* ---- Arşiv Görüntüleme (salt okunur) ----
+   Sol menüdeki TÜM modüller (hangi alanda olursa olsun) o arşivin
+   dondurulmuş haliyle gezilebilir — ama save() yukarıda arsivGoruntulemeId
+   doluyken baştan çıktığı için buradaki hiçbir tıklama gerçek veriye
+   karışmaz. "Canlı Çalışmaya Dön" gerçek OKUL'u localStorage'dan yeniden
+   okuyup kaldığı yerden devam ettirir. */
+let arsivGercekOkul = null;
+function arsivGoruntulemeyeGir(id) {
+  const kayit = okulArsivListesiYukle().find(a => a.id === id);
+  if (!kayit) { alert("Arşiv kaydı bulunamadı."); return; }
+  if (!arsivGoruntulemeId) arsivGercekOkul = OKUL;
+  arsivGoruntulemeId = id;
+  OKUL = normalizeState(JSON.parse(JSON.stringify(kayit.veri)));
+  if (!OKUL.aktifAlanId || !OKUL.alanVerileri[OKUL.aktifAlanId]) OKUL.aktifAlanId = ALAN_TANIMLARI[0].id;
+  S = OKUL.alanVerileri[OKUL.aktifAlanId];
+  if (typeof closeModal === "function") closeModal();
+  if (typeof undoRedoEkraniGuncelle === "function") undoRedoEkraniGuncelle();
+  if (typeof renderArsivBanner === "function") renderArsivBanner();
+}
+function arsivGoruntulemedenCik() {
+  if (!arsivGoruntulemeId) return;
+  OKUL = arsivGercekOkul;
+  arsivGercekOkul = null;
+  arsivGoruntulemeId = null;
+  if (typeof closeModal === "function") closeModal();
+  if (typeof undoRedoEkraniGuncelle === "function") undoRedoEkraniGuncelle();
+  if (typeof renderArsivBanner === "function") renderArsivBanner();
+}
+// Bir arşivi, güncel/canlı çalışmanın YERİNE kalıcı olarak geri yükler.
+// Güvenlik için: geri yüklemeden hemen önceki hal de önce ayrıca arşivlenir.
+function arsivCanliyaGeriYukle(id) {
+  if (arsivGoruntulemeId) { alert('Önce "Canlı Çalışmaya Dön" ile arşiv görüntülemeden çıkın, sonra tekrar deneyin.'); return; }
+  const kayit = okulArsivListesiYukle().find(a => a.id === id);
+  if (!kayit) { alert("Arşiv kaydı bulunamadı."); return; }
+  if (!confirm(`"${kayit.etiket}" arşivi, GÜNCEL/CANLI çalışmanızın YERİNE geri yüklenecek — tüm alanların ders programı verisi bu arşivdeki haline dönecek.\n\nGüvenlik için şu anki haliniz önce otomatik olarak ayrı bir arşive kaydedilecek, hiçbir veri kaybolmaz.\n\nDevam edilsin mi?`)) return;
+  const simdikiYil = OKUL.ogretimYili || "Geri Yüklemeden Önceki";
+  donemArsiviKaydet(simdikiYil + " (Geri Yüklemeden Önceki Hâl)");
+  OKUL = normalizeState(JSON.parse(JSON.stringify(kayit.veri)));
+  if (!OKUL.aktifAlanId || !OKUL.alanVerileri[OKUL.aktifAlanId]) OKUL.aktifAlanId = ALAN_TANIMLARI[0].id;
+  S = OKUL.alanVerileri[OKUL.aktifAlanId];
+  save();
+  if (typeof closeModal === "function") closeModal();
+  if (typeof undoRedoEkraniGuncelle === "function") undoRedoEkraniGuncelle();
+  alert(`"${kayit.etiket}" arşivi canlı çalışmanıza geri yüklendi.`);
 }
 function sonKayitDurumunuGoster() {
   const el = document.getElementById("son-kayit-metni");

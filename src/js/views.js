@@ -65,6 +65,129 @@ function renderSidebarBrand() {
   }
 }
 
+/* ---- Geri Al / İleri Al çubuğu ----
+   Hangi alanda/modülde/sekmede olunursa olsun (sol menü her ekranda sabit
+   olduğu için) her zaman görünen, Word'deki gibi çok adımlı geri al/ileri
+   al düğmeleri. Gerçek iş model.js'teki genelGeriAl()/genelIleriAl()'de;
+   bu fonksiyon sadece düğmelerin etkin/pasif görünümünü günceller — her
+   save() çağrısından sonra (model.js) otomatik tetiklenir. */
+function renderUndoRedoBar() {
+  const el = document.getElementById("undo-redo-bar");
+  if (!el) return;
+  const geriVar = typeof undoStack !== "undefined" && undoStack.length > 0;
+  const ileriVar = typeof redoStack !== "undefined" && redoStack.length > 0;
+  el.innerHTML = `
+    <button class="undo-redo-btn" ${geriVar ? "" : "disabled"} onclick="genelGeriAl()" title="Geri Al${geriVar ? " (" + undoStack.length + ")" : ""}">${icon("undo")}<span>Geri</span></button>
+    <button class="undo-redo-btn" ${ileriVar ? "" : "disabled"} onclick="genelIleriAl()" title="İleri Al${ileriVar ? " (" + redoStack.length + ")" : ""}">${icon("redo")}<span>İleri</span></button>`;
+}
+// Geri al/ileri al sonrası ekranı güncelleyen ortak adım — hangi alanda/
+// modülde/sekmede olunursa olsun (sekmeler dahil) her şeyi yeniden çizer.
+function undoRedoEkraniGuncelle() {
+  renderAlanWidget();
+  renderSidebarBrand();
+  renderTabbar();
+  renderMain();
+  renderYilWidget();
+}
+
+/* ---- Yıl Arşivi / Öğretim Yılı widget'ı ----
+   aliosmankoc06/alan'daki aynı desen: sidebar'da küçük bir "yıl çipi",
+   tıklanınca güncel yıl + arşivlenmiş yılların listesini gösteren bir
+   modal açar (Görüntüle = salt okunur gezinme, Canlıya Geri Yükle =
+   kalıcı geri alma). Gerçek iş model.js'teki arsiv* fonksiyonlarında. */
+function openYilSeciciModal() {
+  const gercekOkul = arsivGoruntulemeId ? arsivGercekOkul : OKUL;
+  const canliYil = gercekOkul.ogretimYili || "Öğretim Yılı Belirlenmedi";
+  const arsivler = okulArsivListesiYukle().slice().sort((a, b) => b.tarih.localeCompare(a.tarih, "tr"));
+  const satirlar = `
+    <tr>
+      <td>${!arsivGoruntulemeId ? "✓ " : ""}${escHtml(canliYil)}</td>
+      <td class="small">Canlı</td>
+      <td>${arsivGoruntulemeId ? `<button class="btn primary" onclick="arsivGoruntulemedenCik()">Canlıya Dön</button>` : `<span class="small">Şu an buradasınız</span>`}</td>
+    </tr>
+    ${arsivler.map(a => `
+    <tr>
+      <td>${arsivGoruntulemeId === a.id ? "✓ " : ""}📁 ${escHtml(a.etiket)}</td>
+      <td class="small">${escHtml(a.tarih)}</td>
+      <td>${arsivGoruntulemeId === a.id
+        ? `<span class="small">Şu an görüntüleniyor</span>`
+        : `<button class="btn" onclick="arsivGoruntulemeyeGir('${jsq(a.id)}')">Görüntüle</button> <button class="btn primary" onclick="closeModal(); arsivCanliyaGeriYukle('${jsq(a.id)}')" title="Bu arşivi, güncel/canlı çalışmanızın YERİNE kalıcı olarak geri yükler">Canlıya Geri Yükle</button> <button class="btn danger" onclick="donemArsiviSil('${jsq(a.id)}'); openYilSeciciModal();">Sil</button>`}</td>
+    </tr>`).join("")}
+  `;
+  const root = document.getElementById("modal-root");
+  root.innerHTML = `
+    <div class="modal-bg" onclick="if(event.target===this) closeModal()">
+      <div class="modal" style="width:560px;">
+        <h3>Öğretim Yılları</h3>
+        <p class="small">Geçmiş bir öğretim yılını seçip "Görüntüle" dediğinizde, sol menüdeki TÜM alanları/modülleri o yılın dondurulmuş haliyle gezebilirsiniz — salt okunur, orada yapacağınız hiçbir şey kaydedilmez. "Canlıya Dön" ile anında güncel çalışmanıza geri dönersiniz.</p>
+        <table style="margin-top:10px;"><thead><tr><th>Öğretim Yılı</th><th>Tarih</th><th></th></tr></thead><tbody>${satirlar}</tbody></table>
+        ${!arsivGoruntulemeId ? `<div class="row" style="margin-top:12px;"><button class="btn" onclick="closeModal(); yeniOgretimYilinaGec();">+ Yeni Öğretim Yılına Geç</button></div>` : ""}
+        <div class="row" style="margin-top:10px;"><button class="btn" onclick="closeModal()">Kapat</button></div>
+      </div>
+    </div>`;
+}
+function renderYilWidget() {
+  const el = document.getElementById("yil-widget");
+  if (!el) return;
+  const gercekOkul = arsivGoruntulemeId ? arsivGercekOkul : OKUL;
+  const canliYil = gercekOkul.ogretimYili || "Öğretim Yılı Belirlenmedi";
+  const arsivler = okulArsivListesiYukle();
+  const aktifArsiv = arsivGoruntulemeId ? arsivler.find(a => a.id === arsivGoruntulemeId) : null;
+  const gosterilenEtiket = aktifArsiv ? "📁 " + aktifArsiv.etiket : canliYil;
+  el.innerHTML = `
+    <button class="yil-chip" onclick="openYilSeciciModal()" title="Öğretim yılları arasında geçin ya da bir arşivi görüntüleyin">
+      <span class="yil-chip-ad">${escHtml(gosterilenEtiket)}</span>
+      ${icon("chevron")}
+    </button>`;
+}
+function renderArsivBanner() {
+  const el = document.getElementById("arsiv-banner");
+  if (!el) return;
+  if (!arsivGoruntulemeId) { el.innerHTML = ""; return; }
+  const arsiv = okulArsivListesiYukle().find(a => a.id === arsivGoruntulemeId);
+  el.innerHTML = `<div class="arsiv-banner no-print">
+    <span>📁 <b>Arşiv Görüntüleme — Salt Okunur:</b> ${escHtml(arsiv ? arsiv.etiket : "")}${arsiv ? ` <span class="small">(${escHtml(arsiv.tarih)})</span>` : ""} — burada yaptığınız hiçbir değişiklik kaydedilmez.</span>
+    <button class="btn" onclick="arsivGoruntulemedenCik()">Canlı Çalışmaya Dön</button>
+  </div>`;
+}
+/* ---- Yeni Öğretim Yılına Geç ----
+   Kasıtlı olarak sade: öğretim yılı etiketini değiştirir, geçiş öncesi
+   TÜM okulun (8 alan) halini otomatik arşivler. Sınıflar/ders atamaları/
+   programlar DOKUNULMADAN kalır — sınıfları bir üst seviyeye taşımak
+   kullanıcının "Sınıflar ve Ders Atama"dan kendi yapacağı bir iştir. */
+function yeniOgretimYiliOnerisi() {
+  const simdiki = OKUL.ogretimYili || "";
+  const m = simdiki.match(/(\d{4})-(\d{4})/);
+  if (m) return (parseInt(m[1]) + 1) + "-" + (parseInt(m[2]) + 1);
+  const yil = new Date().getFullYear();
+  return yil + "-" + (yil + 1);
+}
+function yeniOgretimYilinaGec() {
+  const simdikiYil = OKUL.ogretimYili || "";
+  promptModal("Yeni öğretim yılını girin (örn. 2027-2028):", yeniOgretimYiliOnerisi(), (yeniYil) => {
+    if (!yeniYil || !yeniYil.trim()) return;
+    if (!confirm(
+      `"${yeniYil.trim()}" öğretim yılına geçilecek. Şunlar olacak:\n\n` +
+      `• Şu anki çalışmanızın TAMAMI (8 alanın hepsi) "${simdikiYil || "Önceki Yıl"} Eğitim-Öğretim Yılı" adıyla Yıl Arşivi'ne otomatik kaydedilecek (sidebar'daki yıl çipinden her zaman geri açıp görüntüleyebilirsiniz, hiçbir şey kaybolmaz).\n` +
+      `• Öğretim yılı etiketi "${yeniYil.trim()}" olarak güncellenecek.\n` +
+      `• BUNUN DIŞINDA HİÇBİR ŞEY değişmez: sınıflar, öğretmenler, ders atamaları, ders programı — hepsi her alanda AYNEN olduğu gibi kalır. Sınıfları bir üst seviyeye taşımak (9-A'yı 10-A yapmak vb.), mezun sınıfları çıkarmak gibi düzenlemeleri "Sınıflar ve Ders Atama"dan siz kendiniz yaparsınız.\n\n` +
+      `Devam edilsin mi?`
+    )) return;
+    gerceklestirYeniOgretimYiliGecisi(yeniYil.trim());
+  });
+}
+function gerceklestirYeniOgretimYiliGecisi(yeniYil) {
+  const eskiYilAdi = (OKUL.ogretimYili || "Önceki Yıl") + " Eğitim-Öğretim Yılı";
+  donemArsiviKaydet(eskiYilAdi);
+  OKUL.ogretimYili = yeniYil;
+  save();
+  activeModule = "ana";
+  renderTabbar();
+  renderMain();
+  renderYilWidget();
+  alert(`"${yeniYil}" öğretim yılına geçildi. Öğretim yılı etiketi dışında hiçbir şey değiştirilmedi — sınıflar, ders atamaları ve ders programı olduğu gibi aktarıldı. Önceki yılınız Yıl Arşivi'nde "${eskiYilAdi}" adıyla ayrıca saklanıyor.`);
+}
+
 /* ---- Navigasyon ---- */
 function renderTabbar() {
   const parts = MODULES.map(m => {
@@ -445,6 +568,15 @@ function viewAyarlar() {
     <p class="small">8 alan sabittir (eklenip çıkarılamaz), ama adlarını buradan düzenleyebilirsiniz.</p>
     <table><thead><tr><th>Varsayılan Ad</th><th>Görünen Ad</th></tr></thead><tbody>${alanRows}</tbody></table>
   </div>
+  <div class="card" id="yeni-ogretim-yili-karti">
+    <h2>Öğretim Yılı / Yıl Arşivi</h2>
+    <p class="small">Şu anki öğretim yılı: <b>${escHtml(OKUL.ogretimYili || "Belirlenmedi")}</b></p>
+    <p class="small">Yeni öğretim yılına geçiş, öğretim yılı etiketini günceller ve geçiş öncesi TÜM okulun (8 alanın hepsi) hâlini otomatik olarak Yıl Arşivi'ne kaydeder. Sınıflar, öğretmenler, ders atamaları ve ders programı DOKUNULMADAN olduğu gibi kalır — sınıfları bir üst seviyeye taşımak gibi düzenlemeleri "Sınıflar ve Ders Atama"dan siz yaparsınız.</p>
+    <div class="row">
+      <button class="btn primary" onclick="yeniOgretimYilinaGec()">Yeni Öğretim Yılına Geç</button>
+      <button class="btn" onclick="openYilSeciciModal()">Yıl Arşivini Görüntüle</button>
+    </div>
+  </div>
   ${renderImzaListesiKarti()}`;
 }
 
@@ -694,16 +826,28 @@ function deleteTeacher(id) {
 function viewDerslikler() {
   const rows = S.rooms.map(r => `
     <tr>
+      <td>${escHtml(r.name)}</td>
+    </tr>`).join("");
+  const editRows = S.rooms.map(r => `
+    <tr>
       <td><input type="text" placeholder="örn. B3 - Elektrik Atölyesi" value="${escHtml(r.name)}" style="width:100%;min-width:260px;" onchange="updateOdaAdi('${r.id}',this.value)"></td>
       <td><button class="btn danger" onclick="deleteOda('${r.id}')">Sil</button></td>
     </tr>`).join("");
   return `
-  <div class="card">
+  <div class="card no-print">
     <h2>Derslikler / Atölyeler</h2>
     <p class="small">Ders programı, ders adında geçen anahtar kelimelere (ör. "atölyeleri bir derste ADI geçiyorsa aynı adlı derslik öncelikli denenir) göre otomatik derslik/atölye ataması yapar; ayrıca "Sınıflar ve Ders Atama" ekranından bir derse elle sabit bir mekan da seçebilirsiniz.</p>
     <table><thead><tr><th>Derslik / Atölye Adı</th><th></th></tr></thead>
-    <tbody>${rows || `<tr><td colspan="2" class="small">Henüz tanımlanmadı.</td></tr>`}</tbody></table>
+    <tbody>${editRows || `<tr><td colspan="2" class="small">Henüz tanımlanmadı.</td></tr>`}</tbody></table>
     <div class="row"><button class="btn" onclick="addOda()">Derslik/Atölye Ekle</button></div>
+    ${belgeAracCubugu("Derslikler")}
+  </div>
+  <div class="print-area">
+    ${belgeYazdirmaBasligi("Derslikler / Atölyeler")}
+    <div class="card">
+      <table><thead><tr><th>Derslik / Atölye Adı</th></tr></thead>
+      <tbody>${rows || `<tr><td class="small">Henüz tanımlanmadı.</td></tr>`}</tbody></table>
+    </div>
   </div>`;
 }
 function addOda() { S.rooms.push({ id: uid("r"), name: "" }); save(); renderMain(); }
@@ -855,9 +999,20 @@ function viewSinif() {
     `;
   }
 
+  const ozetSatirlari = gorunenSiniflar.map(c => {
+    const dersler = c.assignments.map(a => {
+      const course = courseById(a.courseId);
+      if (!course) return "";
+      return `${escHtml(course.name)} (${course.hours} sa${a.teacherCount && a.teacherCount > 1 ? ", " + a.teacherCount + " öğretmen" : ""})`;
+    }).filter(Boolean).join(", ") || "—";
+    const toplam = c.assignments.reduce((s, a) => { const cc = courseById(a.courseId); return s + (cc ? cc.hours : 0); }, 0);
+    return `<tr><td>${escHtml(c.name)}</td><td>${escHtml(c.dal || "")}</td><td>${dersler}</td><td style="text-align:center;">${toplam}</td></tr>`;
+  }).join("");
+
   return `
   <div class="card no-print" style="margin-bottom:0;">
     ${classById("cl-idari") ? "" : `<button class="btn" onclick="ensureIdariClass()" title="Fiziksel mekan gerektirmeyen, birden fazla öğretmenin aynı anda görev alabileceği bir 'sınıf' (ör. Alan/Atölye Şefliği) oluşturur">+ İdari Görevler Sınıfı Ekle</button>`}
+    ${belgeAracCubugu("Sınıflar ve Ders Atama", true)}
   </div>
   <div class="two-col no-print">
     <div class="card">
@@ -872,6 +1027,13 @@ function viewSinif() {
       <div class="row"><button class="btn primary" onclick="addClass()">Sınıf Ekle</button></div>
     </div>
     <div class="card">${detail}</div>
+  </div>
+  <div class="print-area">
+    ${belgeYazdirmaBasligi("Sınıflar ve Ders Atama")}
+    <div class="card">
+      <table><thead><tr><th>Sınıf</th><th>Dal/Etiket</th><th>Atanmış Dersler</th><th>Toplam Saat</th></tr></thead>
+      <tbody>${ozetSatirlari || `<tr><td colspan="4" class="small">Henüz sınıf tanımlanmadı.</td></tr>`}</tbody></table>
+    </div>
   </div>`;
 }
 function setActiveClass(id) { activeClassId = id; renderMain(); }
@@ -1107,6 +1269,13 @@ function viewKoordinatorluk() {
       <td style="text-align:center;"><input type="number" min="1" placeholder="${KOORD_BLOCK_LEN}" value="${isl.koordSaat !== undefined ? isl.koordSaat : ''}" style="width:56px;text-align:center;" onchange="updateIsletmeSaat('${isl.id}',this.value)" title="Bu işletmeye ders programında kaç saat koordinatörlük yazılacağı (boş bırakılırsa varsayılan ${KOORD_BLOCK_LEN} saat kullanılır)"></td>
       <td><button class="btn" onclick="editIsletme('${isl.id}')">Düzenle</button> <button class="btn danger" onclick="silIsletmeTamamen('${isl.id}')">Sil</button></td>
     </tr>`).join("");
+  const grupAdi = { psc: "Pazartesi-Salı-Çarşamba", cpc: "Çarşamba-Perşembe-Cuma", mesem: "MESEM" };
+  const printRows = gosterilecek.map(isl => `
+    <tr>
+      <td>${escHtml(isl.name)}</td>
+      <td>${isl.groups.map(g => grupAdi[g] || g).join(", ")}</td>
+      <td style="text-align:center;">${isl.koordSaat !== undefined ? isl.koordSaat : KOORD_BLOCK_LEN}</td>
+    </tr>`).join("");
   return `
   <div class="card no-print" style="background:var(--teal-card-bg);border-color:var(--teal);">
     <div class="row" style="justify-content:space-between;align-items:center;">
@@ -1136,6 +1305,14 @@ function viewKoordinatorluk() {
   <div class="card no-print" style="background:var(--panel-2);">
     <h2>Koordinatörlük ziyaretleri elle atanır</h2>
     <p class="small">"Programı Yenile" sadece ders saatlerini dağıtır, işletme ziyaretlerine hiç dokunmaz. Bir öğretmenin işletme ziyaretini yazmak için <b>Programlar</b> ekranından ilgili öğretmenin haftalık tablosunu açın, boş bir hücreye tıklayın ve açılan pencereden işletmeyi ve kaç saat yazılacağını seçin.</p>
+    ${belgeAracCubugu("Koordinatörlük - İşletme Listesi")}
+  </div>
+  <div class="print-area">
+    ${belgeYazdirmaBasligi("Koordinatörlük / İşletme Listesi")}
+    <div class="card">
+      <table><thead><tr><th>İşletme Adı</th><th>Gün Grupları</th><th>Koord. Saati</th></tr></thead>
+      <tbody>${printRows || `<tr><td colspan="3" class="small">Henüz işletme eklenmedi.</td></tr>`}</tbody></table>
+    </div>
   </div>`;
 }
 function updateIsletmeSaat(isletmeId, value) {

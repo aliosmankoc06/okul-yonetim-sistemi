@@ -156,6 +156,40 @@ listesi + ders ataması — bunlar için gerçek/güncel veri yoktu, kullanıcı
 ayrıca gönderecek (bkz. "Veri girişi akışı" altta). Yani şu an bu 7 alanın
 Ders Havuzu dolu ama Öğretmenler/Sınıflar/Derslikler sekmeleri hâlâ boş.
 
+## Genel Geri Al / İleri Al, Yıl Arşivi, eksik yazdırma araç çubukları (2026 Aralık)
+
+Kullanıcı isteği: "yıl yıl kaydedebilecek şekilde hazırladın mı, bir de
+geri/ileri butonu, bir de yazdırma ayarları." Üçü de `aliosmankoc06/alan`
+sistemindeki AYNI, kanıtlanmış desenlerle eklendi:
+
+- **Geri Al/İleri Al** (model.js: `undoStack`/`redoStack`/`genelGeriAl`/
+  `genelIleriAl`): her `save()`'den önceki TAM `OKUL` durumunu (8 alanın
+  hepsi) yığınlıyor — alan sistemindekinden tek farkı, oradaki `S` zaten
+  tüm state iken burada `S` sadece aktif alanın referansı olduğu için
+  geri/ileri al `OKUL`'u değiştirip `S`'i yeniden atıyor. En fazla 50 adım.
+  Sidebar'da `#undo-redo-bar` (views.js `renderUndoRedoBar`).
+- **Yıl Arşivi** (model.js, "Yıl Arşivi" bölümü): `OKUL.ogretimYili` yeni
+  bir üst-seviye alan. Arşiv kayıtları ayrı bir localStorage anahtarında
+  (`okul-sistem-arsiv-v1`) — ana `OKUL` kaydının İÇİNE GÖMÜLMÜYOR (alan
+  sistemindeki "her save()'de katlanarak büyüme" hatası böylece en baştan
+  önlendi; bu sistemde veri hacmi zaten çok daha küçük olduğu için
+  IndexedDB'ye gerek duyulmadı). `yeniOgretimYilinaGec()` KASITLI OLARAK
+  SADE: geçiş öncesi TÜM okulu arşivler, öğretim yılı etiketini günceller,
+  ama sınıflar/ders atamaları/programlar DOKUNULMADAN kalır — sınıfları
+  bir üst seviyeye taşımak kullanıcının "Sınıflar ve Ders Atama"dan kendi
+  yapacağı bir iştir (alan sistemindeki `yeniOgretimYilinaGec`'in GERÇEK
+  davranışı da budur, otomatik terfi YAPMAZ). Arşiv Görüntüleme (salt
+  okunur, `arsivGoruntulemeId`) modunda `save()`/`genelGeriAl`/
+  `genelIleriAl` baştan çıkar — Playwright'ta doğrulandı (arşiv modunda
+  yapılan değişiklik localStorage'a hiç yazılmadı). Sidebar'da `#yil-widget`
+  (yıl çipi, tıklanınca `openYilSeciciModal()`), üstte `#arsiv-banner`
+  (arşiv modundayken "Canlı Çalışmaya Dön" uyarısı).
+- **Eksik yazdırma araç çubukları**: Derslikler, Sınıflar ve Ders Atama,
+  Koordinatörlük ekranlarına da `belgeAracCubugu()` + `.print-area` eklendi
+  (diğer 5 ekranla aynı desen) — "Sınıflar ve Ders Atama" editör ekranı
+  olduğu için yazdırılan hali tüm sınıfların özet tablosu (sınıf/dal/
+  atanmış dersler/toplam saat).
+
 ## Veri girişi akışı
 
 Ali Osman Koç her alan için şunları gönderir, buraya (o alanı aktif alan
